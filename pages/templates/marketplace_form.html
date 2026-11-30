@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}{{ heading }} | Nannies{% endblock %}
+{% block content %}
+<section class="services-page market-form-page">
+    <h1 class="page-title">{{ heading }}</h1><p dir="auto">{{ description }}</p>
+    {% if nanny and not booking_request %}<p class="status-badge">{{ nanny.is_published|yesno:'Published,Pending admin approval' }}</p>{% endif %}
+    {% if nanny.is_demo %}<p class="demo-notice">Fictional demonstration profile. This request is only a simulation.</p>{% endif %}
+    <div class="service-card add-service-form"><form method="POST">{% csrf_token %}{{ form.as_p }}<button type="submit" class="button">{% if booking_request %}Send Booking Request{% else %}Save{% endif %}</button><a href="{% url 'profile' %}">Back to My Profile</a></form></div>
+</section>
+{% endblock %}

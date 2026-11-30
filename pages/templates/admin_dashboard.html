@@ -10,6 +10,9 @@
         <div class="service-card"><h2>{{ account_count }}</h2><p>Accounts</p></div>
         <div class="service-card"><h2>{{ nanny_count }}</h2><p>Registered Nannies</p></div>
         <div class="service-card"><h2>{{ service_count }}</h2><p>Services</p></div>
+        {% if perms.pages.view_nannylisting %}<div class="service-card"><h2>{{ demo_nanny_count }}</h2><p>Fictional Demo Nannies</p></div>{% endif %}
+        {% if perms.pages.view_booking %}<div class="service-card"><h2>{{ pending_booking_count }}</h2><p>Pending Booking Requests</p></div>{% endif %}
+        {% if perms.pages.view_review %}<div class="service-card"><h2>{{ pending_review_count }}</h2><p>Reviews Awaiting Approval</p></div>{% endif %}
     </div>
     <div class="service-card dashboard-section">
         <h2>Accounts</h2>
@@ -22,7 +25,7 @@
                         <td>{{ account.username }}</td>
                         <td>{{ account.profile.account_type_label }}</td>
                         <td>{{ account.is_active|yesno:'Active,Inactive' }}</td>
-                        <td>{% if perms.auth.change_user %}<a href="{% url 'admin:auth_user_change' account.pk %}">Manage Account</a>{% endif %}</td>
+                        <td>{% if perms.auth.change_user %}{% if not account.is_staff and not account.is_superuser %}<a href="{% url 'account_manage' account.pk %}">Edit Role / Status</a> {% endif %}<a href="{% url 'admin:auth_user_change' account.pk %}">Manage Account</a>{% endif %}</td>
                     </tr>
                 {% empty %}<tr><td colspan="4">No accounts yet.</td></tr>{% endfor %}
                 </tbody>
@@ -46,6 +49,16 @@
             </table>
         </div>
     </div>
+    {% if perms.pages.view_nannylisting %}
+    <div class="service-card dashboard-section"><h2>Nanny CV Approval</h2><div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th>Nanny</th><th>Publication</th><th>Type</th><th>Actions</th></tr></thead><tbody>
+    {% for nanny in listings %}<tr><td dir="auto">{{ nanny.name }}</td><td>{{ nanny.is_published|yesno:'Published,Pending / Hidden' }}</td><td>{{ nanny.is_demo|yesno:'Fictional demo,Registered nanny' }}</td><td>{% if perms.pages.change_nannylisting %}<form method="POST" action="{% url 'listing_moderate' nanny.pk %}">{% csrf_token %}<button class="button" name="action" value="{% if nanny.is_published %}hide{% else %}publish{% endif %}">{% if nanny.is_published %}Hide{% else %}Publish{% endif %}</button></form><a href="{% url 'admin:pages_nannylisting_change' nanny.pk %}">Edit CV</a>{% endif %}</td></tr>{% empty %}<tr><td colspan="4">No profiles yet.</td></tr>{% endfor %}
+    </tbody></table></div></div>
+    {% endif %}
+    {% if perms.pages.view_review %}
+    <div class="service-card dashboard-section"><h2>Review Moderation</h2><p>Showing up to 100 reviews. Demo reviews remain labelled.</p>
+    {% for review in review_queue %}<div class="moderation-row"><p dir="auto"><strong>{{ review.author_name }}</strong> · {{ review.rating }}/5 · {{ review.nanny.name }}{% if review.is_demo %} · Fictional demo{% endif %}</p><p dir="auto">{{ review.text }}</p>{% if perms.pages.change_review %}<form method="POST" action="{% url 'review_moderate' review.pk %}">{% csrf_token %}<button class="button" name="action" value="{% if review.is_approved %}hide{% else %}approve{% endif %}">{% if review.is_approved %}Hide{% else %}Approve{% endif %}</button></form>{% endif %}</div>{% empty %}<p>No reviews yet.</p>{% endfor %}</div>
+    {% endif %}
+    {% if perms.pages.view_booking %}<div class="dashboard-section"><h2>Booking Management</h2>{% for booking in booking_queue %}{% if perms.pages.change_booking %}{% include 'components/booking_card.html' with is_moderator=True %}{% else %}<p>{{ booking.nanny.name }} · {{ booking.get_status_display }}</p>{% endif %}{% empty %}<p>No bookings yet.</p>{% endfor %}</div>{% endif %}
     <a href="{% url 'admin:index' %}" class="button">Open Administration</a>
 </section>
 {% endblock %}

@@ -11,7 +11,8 @@ from django.contrib import messages
 from django.views.decorators.http import require_POST
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from .models import Service, UserProfile
+from .models import Service, UserProfile, NannyListing, Booking, Review
+from . import marketplace_views
 from .forms import ServiceForm, RegisterForm, ProfilePhotoForm
 from .forms import ContactForm
 
@@ -22,12 +23,12 @@ def home(request):
 
 # OUR NANNIES
 def about(request):
-    return render(request, 'nanies.html')
+    return marketplace_views.directory(request)
 
 
 # REVIEWS
 def services(request):
-    return render(request, 'Reviews.html')
+    return marketplace_views.reviews(request)
 
 
 # CONTACT US
@@ -255,5 +256,11 @@ def admin_dashboard(request):
         'all_services': all_services,
         'account_count': accounts.count(),
         'nanny_count': accounts.filter(profile__role=UserProfile.Role.NANNY).count(),
+        'demo_nanny_count': NannyListing.objects.filter(is_demo=True).count() if request.user.has_perm('pages.view_nannylisting') else 0,
+        'pending_booking_count': Booking.objects.filter(status=Booking.Status.PENDING).count() if request.user.has_perm('pages.view_booking') else 0,
+        'pending_review_count': Review.objects.filter(is_approved=False).count() if request.user.has_perm('pages.view_review') else 0,
         'service_count': all_services.count(),
+        'listings': NannyListing.objects.select_related('user').order_by('is_published', 'name') if request.user.has_perm('pages.view_nannylisting') else [],
+        'review_queue': Review.objects.select_related('nanny').order_by('is_approved', '-created_at')[:100] if request.user.has_perm('pages.view_review') else [],
+        'booking_queue': Booking.objects.select_related('customer', 'nanny').all()[:100] if request.user.has_perm('pages.view_booking') else [],
     })

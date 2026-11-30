@@ -1,0 +1,12 @@
+<article class="service-card nanny-card">
+    {% if nanny.photo_url %}<img src="{{ nanny.photo_url }}" alt="{{ nanny.name }}{% if nanny.is_demo %} — fictional AI-generated character{% endif %}" class="nanny-portrait" loading="lazy">{% else %}<div class="nanny-portrait avatar-placeholder" aria-hidden="true">{{ nanny.name|first }}</div>{% endif %}
+    <div class="nanny-card-body">
+        {% if nanny.is_demo %}<span class="demo-badge">Fictional demo · شخصية خيالية</span>{% endif %}
+        <h2 dir="auto">{{ nanny.name }}</h2>
+        <p dir="auto">{{ nanny.city }} · {{ nanny.experience_years }} years experience</p>
+        <p dir="auto">{{ nanny.specialties }}</p>
+        <p><strong>{{ nanny.hourly_rate }} KD / hour</strong> · {{ nanny.available|yesno:'Available,Unavailable' }}</p>
+        {% if nanny.review_count %}<p class="review-stars">★ {{ nanny.average_rating|floatformat:1 }} / 5 <span class="rating-count">({{ nanny.review_count }} {% if nanny.is_demo %}demo {% endif %}reviews)</span></p>{% else %}<p>No reviews yet</p>{% endif %}
+        <a href="{% url 'nanny_detail' nanny.pk %}" class="button">View CV & Reviews</a>
+    </div>
+</article>

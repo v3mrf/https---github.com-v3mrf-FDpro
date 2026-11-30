@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}{{ nanny.name }} | Nannies{% endblock %}
+{% block content %}
+<section class="services-page">
+    <a href="{% url 'about' %}#nanny-directory">← Back to Nannies</a>
+    <div class="service-card nanny-detail">
+        {% if nanny.photo_url %}<img src="{{ nanny.photo_url }}" alt="{{ nanny.name }}" class="nanny-detail-photo">{% endif %}
+        <div>
+            {% if nanny.is_demo %}<p class="demo-notice">Fictional comedy character · صورة وسيرة خيالية للعرض فقط. A demo booking is a simulation, not a real appointment.</p>{% endif %}
+            <h1 dir="auto">{{ nanny.name }}</h1>
+            <p dir="auto">{{ nanny.city }} · {{ nanny.experience_years }} years experience</p>
+            <p><strong>{{ nanny.hourly_rate }} KD / hour</strong> · {{ nanny.available|yesno:'Available,Unavailable' }}</p>
+            <h2>Biography / CV</h2><p dir="auto">{{ nanny.bio|linebreaksbr }}</p>
+            <h3>Skills</h3><p dir="auto">{{ nanny.specialties }}</p>
+            <h3>Languages</h3><p dir="auto">{{ nanny.languages }}</p>
+            {% if nanny.review_count %}<p class="review-stars">★ {{ nanny.average_rating|floatformat:1 }} / 5 ({{ nanny.review_count }} {% if nanny.is_demo %}demo {% endif %}reviews)</p>{% endif %}
+            <div class="market-actions">
+            {% if user.is_authenticated %}
+                {% if user.profile.role == 'customer' and not user.is_staff %}
+                    <form method="POST" action="{% url 'favorite_toggle' nanny.pk %}">{% csrf_token %}<button class="button" type="submit">{% if is_saved %}Remove from Favorites{% else %}Save to Favorites{% endif %}</button></form>
+                    {% if nanny.available and nanny.is_published %}<a class="button" href="{% url 'booking_create' nanny.pk %}">Request Booking</a>{% endif %}
+                    {% if can_review %}<a class="button" href="{% url 'review_create' nanny.pk %}">Write / Edit Review</a>{% endif %}
+                {% endif %}
+                {% if user.pk == nanny.user_id %}<a class="button" href="{% url 'nanny_edit' %}">Edit My CV</a>{% endif %}
+            {% else %}<a class="button" href="{% url 'login' %}?next={% url 'nanny_detail' nanny.pk %}">Login to Save or Request a Booking</a>{% endif %}
+            </div>
+        </div>
+    </div>
+    <h2>Reviews</h2><div class="reviews">{% for review in reviews %}{% include 'components/review_card.html' %}{% empty %}<p>No published reviews yet.</p>{% endfor %}</div>
+</section>
+{% endblock %}

@@ -34,6 +34,19 @@
 
 </section>
 
+<section class="section" id="nanny-directory">
+    <h2>Meet Our Nannies</h2>
+    <p class="demo-notice" dir="rtl">الشخصيات ذات علامة Demo وصورها وسيرها وتقييماتها خيالية للعرض المرح فقط، ولا تمثل مربيات أو تجارب حقيقية.</p>
+    <form method="GET" action="{% url 'about' %}" class="directory-filters">
+        {{ search_form.as_p }}
+        <button type="submit" class="button">Search & Filter</button>
+        <a href="{% url 'about' %}">Reset</a>
+    </form>
+    <div class="nanny-grid">
+        {% for nanny in nannies %}{% include 'components/nanny_card.html' %}{% empty %}<p>No matching nannies. Try different filters.</p>{% endfor %}
+    </div>
+</section>
+
 <section class="section">
 
     <h2>Why Choose Our Nannies?</h2>

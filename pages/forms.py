@@ -7,7 +7,7 @@ from django import forms
 from django.core.files.base import ContentFile
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
-from .models import ContactMessage, Service, UserProfile
+from .models import ContactMessage, Service, UserProfile, NannyListing, Booking, Review
 
 
 class ServiceForm(forms.ModelForm):
@@ -87,3 +87,44 @@ class ProfilePhotoForm(forms.ModelForm):
         except (OSError, ValueError, Image.DecompressionBombError) as error:
             raise forms.ValidationError('This image could not be processed. Please choose another photo.') from error
         return ContentFile(output.getvalue(), name='avatar.jpg')
+
+
+class NannyListingForm(forms.ModelForm):
+    class Meta:
+        model = NannyListing
+        fields = ['name', 'bio', 'city', 'experience_years', 'specialties', 'languages', 'hourly_rate', 'available']
+        labels = {'name': 'Display name', 'bio': 'Biography / CV', 'hourly_rate': 'Hourly rate (KD)', 'available': 'Available for new bookings'}
+        widgets = {'bio': forms.Textarea(attrs={'rows': 6})}
+
+
+class BookingForm(forms.ModelForm):
+    class Meta:
+        model = Booking
+        fields = ['date', 'time', 'hours', 'message']
+        widgets = {'date': forms.DateInput(attrs={'type': 'date'}), 'time': forms.TimeInput(attrs={'type': 'time'}), 'message': forms.Textarea(attrs={'rows': 3})}
+
+    def clean_date(self):
+        from django.utils import timezone
+        value = self.cleaned_data['date']
+        if value < timezone.localdate():
+            raise forms.ValidationError('Please choose today or a future date.')
+        return value
+
+
+class ReviewForm(forms.ModelForm):
+    class Meta:
+        model = Review
+        fields = ['rating', 'text']
+        widgets = {'rating': forms.Select(choices=[(i, str(i) + ' / 5') for i in range(1, 6)]), 'text': forms.Textarea(attrs={'rows': 4})}
+
+
+class AccountManagementForm(forms.Form):
+    role = forms.ChoiceField(choices=UserProfile.Role.choices)
+    is_active = forms.BooleanField(required=False)
+
+
+class NannySearchForm(forms.Form):
+    q = forms.CharField(required=False, max_length=100, label='Name, city or skill')
+    max_rate = forms.DecimalField(required=False, min_value=0, max_digits=6, decimal_places=2, label='Maximum KD / hour')
+    available = forms.BooleanField(required=False, label='Available only')
+    sort = forms.ChoiceField(required=False, choices=[('', 'Name'), ('rate', 'Lowest hourly rate'), ('experience', 'Most experience'), ('rating', 'Highest rating')])

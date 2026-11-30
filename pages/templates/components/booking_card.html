@@ -1,0 +1,16 @@
+<article class="service-card dashboard-section">
+    <h2 dir="auto">{{ booking.nanny.name }}</h2>
+    {% if booking.nanny.is_demo %}<span class="demo-badge">Demo booking · طلب تجريبي</span>{% endif %}
+    <p>Customer: {{ booking.customer.username }} · {{ booking.date }} at {{ booking.time }} · {{ booking.hours }} hours</p>
+    <p class="status-badge">{{ booking.get_status_display }}</p><p dir="auto">{{ booking.message }}</p>
+    <div class="market-actions">
+    {% if booking.status == 'pending' or booking.status == 'accepted' %}
+        {% if user.pk == booking.customer_id or is_moderator %}<form method="POST" action="{% url 'booking_action' booking.pk %}">{% csrf_token %}<button class="button secondary-button" name="action" value="cancel">Cancel Request</button></form>{% endif %}
+    {% endif %}
+    {% if user.pk == booking.nanny.user_id or is_moderator %}
+        {% if booking.status == 'pending' %}<form method="POST" action="{% url 'booking_action' booking.pk %}">{% csrf_token %}<button class="button" name="action" value="accept">Accept</button><button class="button secondary-button" name="action" value="decline">Decline</button></form>{% endif %}
+        {% if booking.status == 'accepted' %}<form method="POST" action="{% url 'booking_action' booking.pk %}">{% csrf_token %}<button class="button" name="action" value="complete">Mark Completed</button></form>{% endif %}
+    {% endif %}
+    {% if user.pk == booking.customer_id and booking.status == 'completed' %}<a class="button" href="{% url 'review_create' booking.nanny_id %}">Write / Edit Review</a>{% endif %}
+    </div>
+</article>

@@ -14,9 +14,12 @@
             {% endif %}
         </div>
         <p class="auth-intro">{{ user.username }} · {{ account.account_type_label }}</p>
-        {% for message in messages %}
-            <p class="profile-success" role="status">{{ message }}</p>
-        {% endfor %}
+        <div class="profile-options">
+            <a href="{% url 'about' %}">Browse Nannies</a> · <a href="{% url 'my_bookings' %}">My Bookings</a>
+            {% if user.profile.role == 'customer' and not user.is_staff %} · <a href="{% url 'favorites' %}">My Favorites</a>{% endif %}
+            {% if user.profile.role == 'nanny' and not user.is_staff %} · <a href="{% url 'nanny_edit' %}">My CV & Availability</a>{% endif %}
+            {% if user.is_staff %} · <a href="{% url 'admin_dashboard' %}">Admin Dashboard</a>{% endif %}
+        </div>
         <form method="POST" action="{% url 'profile' %}" enctype="multipart/form-data">
             {% csrf_token %}
             {{ form.as_p }}

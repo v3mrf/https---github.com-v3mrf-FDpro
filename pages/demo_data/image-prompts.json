@@ -1,0 +1,70 @@
+{
+  "generator": "built-in image_gen",
+  "purpose": "Clearly labelled fictional comedy demo characters and fictional reviewers",
+  "assets": [
+    {
+      "file": "demo/nanny-01.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: square fictional nanny character portrait for a clearly labeled comedy demo website. Subject: one completely fictional adult man age 42 with a thick short dark beard, expressive raised eyebrows and a hilariously overconfident warm grin, wearing a neatly wrapped lavender hijab and a modest cream cardigan. Style: photorealistic studio head-and-shoulders portrait, natural facial texture, soft warm light, simple pale lavender background, centered face fully inside frame with room for circular crop. The humor comes from the theatrical facial expression; the person is dignified and friendly. No real person likeness, no children, no text, no logos, no watermark. Create a single person portrait, not a collage. Opaque background."
+    },
+    {
+      "file": "demo/nanny-02.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: square fictional nanny character portrait for a clearly labeled comedy demo website. Subject: one completely fictional adult a 55-year-old man with a long silver beard, round spectacles, a turquoise hijab and a navy cardigan, amused conspiratorial smile. Photorealistic head-and-shoulders studio portrait, realistic skin texture and fabric, soft warm lighting, plain pale lavender backdrop, centered head fully visible with room for circular crop. Playful facial expression, dignified and friendly character. One person only, no children, no real-person likeness, no text, no logo, no watermark, not a collage, opaque background."
+    },
+    {
+      "file": "demo/nanny-03.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: square fictional nanny character portrait for a clearly labeled comedy demo website. Subject: one completely fictional adult a slim 32-year-old man with a large curled moustache, rose-pink hijab and pale blue modest tunic, comically surprised wide eyes. Photorealistic head-and-shoulders studio portrait, realistic skin texture and fabric, soft warm lighting, plain pale lavender backdrop, centered head fully visible with room for circular crop. Playful facial expression, dignified and friendly character. One person only, no children, no real-person likeness, no text, no logo, no watermark, not a collage, opaque background."
+    },
+    {
+      "file": "demo/nanny-04.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: square fictional nanny character portrait for a clearly labeled comedy demo website. Subject: one completely fictional adult a chubby 47-year-old man with a short ginger beard, a mustard-yellow hijab and lilac sweater, a delighted cheeky grin. Photorealistic head-and-shoulders studio portrait, realistic skin texture and fabric, soft warm lighting, plain pale lavender backdrop, centered head fully visible with room for circular crop. Playful facial expression, dignified and friendly character. One person only, no children, no real-person likeness, no text, no logo, no watermark, not a collage, opaque background."
+    },
+    {
+      "file": "demo/nanny-05.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: square fictional nanny character portrait for a clearly labeled comedy demo website. Subject: one completely fictional adult a 60-year-old man with grey stubble and strong eyebrows, a sage-green hijab and beige cardigan, theatrical skeptical raised eyebrow. Photorealistic head-and-shoulders studio portrait, realistic skin texture and fabric, soft warm lighting, plain pale lavender backdrop, centered head fully visible with room for circular crop. Playful facial expression, dignified and friendly character. One person only, no children, no real-person likeness, no text, no logo, no watermark, not a collage, opaque background."
+    },
+    {
+      "file": "demo/nanny-06.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: square fictional nanny character portrait for a clearly labeled comedy demo website. Subject: one completely fictional adult a 38-year-old dark-skinned man with a neat short beard, a peach hijab and teal cardigan, a huge joyful warm smile. Photorealistic head-and-shoulders studio portrait, realistic skin texture and fabric, soft warm lighting, plain pale lavender backdrop, centered head fully visible with room for circular crop. Playful facial expression, dignified and friendly character. One person only, no children, no real-person likeness, no text, no logo, no watermark, not a collage, opaque background."
+    },
+    {
+      "file": "demo/nanny-07.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: single square fictional comedic nanny character portrait for a clearly labeled demo website. Subject: a fictional adult 45-year-old man with a neatly shaped black beard, sky-blue hijab and terracotta cardigan, comically serious wide-eyed expression. Photorealistic centered head-and-shoulders studio portrait, realistic skin and fabric, soft warm lighting, simple pale lavender backdrop, head fully visible with margin for circular crop. Dignified and friendly. One person only, no real person likeness, no children, no text, no logos, no watermark, not a collage. Opaque background."
+    },
+    {
+      "file": "demo/nanny-08.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: single square fictional comedic nanny character portrait for a clearly labeled demo website. Subject: a fictional adult 35-year-old man with dark curly stubble, burgundy hijab and cream tunic, mischievous one-eyebrow-raised smile. Photorealistic centered head-and-shoulders studio portrait, realistic skin and fabric, soft warm lighting, simple pale lavender backdrop, head fully visible with margin for circular crop. Dignified and friendly. One person only, no real person likeness, no children, no text, no logos, no watermark, not a collage. Opaque background."
+    },
+    {
+      "file": "demo/nanny-09.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: single square fictional comedic nanny character portrait for a clearly labeled demo website. Subject: a fictional adult 58-year-old man with a salt-and-pepper moustache, cream hijab and purple sweater, jovial cheeks and warm laughing expression. Photorealistic centered head-and-shoulders studio portrait, realistic skin and fabric, soft warm lighting, simple pale lavender backdrop, head fully visible with margin for circular crop. Dignified and friendly. One person only, no real person likeness, no children, no text, no logos, no watermark, not a collage. Opaque background."
+    },
+    {
+      "file": "demo/nanny-10.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: single square fictional comedic nanny character portrait for a clearly labeled demo website. Subject: a fictional adult 40-year-old man with a broad dark moustache, coral hijab and sage cardigan, an exaggerated puzzled but friendly smile. Photorealistic centered head-and-shoulders studio portrait, realistic skin and fabric, soft warm lighting, simple pale lavender backdrop, head fully visible with margin for circular crop. Dignified and friendly. One person only, no real person likeness, no children, no text, no logos, no watermark, not a collage. Opaque background."
+    },
+    {
+      "file": "demo/mother-01.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: single square fictional mother reviewer portrait for a clearly labeled demo website. Subject: a fictional adult mother age 35, medium olive skin, soft brown eyes, a cream hijab and mauve cardigan, relaxed warm smile. Photorealistic centered head-and-shoulders studio portrait, realistic skin and fabric, soft warm lighting, simple pale lavender backdrop, head fully visible with margin for circular crop. Dignified and friendly. One person only, no real person likeness, no children, no text, no logos, no watermark, not a collage. Opaque background."
+    },
+    {
+      "file": "demo/mother-02.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: single square fictional mother reviewer portrait for a clearly labeled demo website. Subject: a fictional adult mother age 44, warm tan skin, round glasses, a dusty blue hijab and cream blouse, friendly smile. Photorealistic centered head-and-shoulders studio portrait, realistic skin and fabric, soft warm lighting, simple pale lavender backdrop, head fully visible with margin for circular crop. Dignified and friendly. One person only, no real person likeness, no children, no text, no logos, no watermark, not a collage. Opaque background."
+    },
+    {
+      "file": "demo/mother-03.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: single square fictional mother reviewer portrait for a clearly labeled demo website. Subject: a fictional adult mother age 32, medium-brown skin, wavy shoulder-length dark hair and a modest lavender blouse, bright cheerful smile. Photorealistic centered head-and-shoulders studio portrait, realistic skin and fabric, soft warm lighting, simple pale lavender backdrop, head fully visible with margin for circular crop. Dignified and friendly. One person only, no real person likeness, no children, no text, no logos, no watermark, not a collage. Opaque background."
+    },
+    {
+      "file": "demo/mother-04.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: single square fictional mother reviewer portrait for a clearly labeled demo website. Subject: a fictional adult mother age 51, olive skin, silver hair visible at the forehead under a sage headscarf, kind laughing face, beige cardigan. Photorealistic centered head-and-shoulders studio portrait, realistic skin and fabric, soft warm lighting, simple pale lavender backdrop, head fully visible with margin for circular crop. Dignified and friendly. One person only, no real person likeness, no children, no text, no logos, no watermark, not a collage. Opaque background."
+    },
+    {
+      "file": "demo/mother-05.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: single square fictional mother reviewer portrait for a clearly labeled demo website. Subject: a fictional adult mother age 39, dark-brown skin, a peach hijab and navy tunic, confident warm expression. Photorealistic centered head-and-shoulders studio portrait, realistic skin and fabric, soft warm lighting, simple pale lavender backdrop, head fully visible with margin for circular crop. Dignified and friendly. One person only, no real person likeness, no children, no text, no logos, no watermark, not a collage. Opaque background."
+    },
+    {
+      "file": "demo/mother-06.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: single square fictional mother reviewer portrait for a clearly labeled demo website. Subject: a fictional adult mother age 46, light olive skin, dark bob haircut and a modest teal cardigan, delighted natural smile. Photorealistic centered head-and-shoulders studio portrait, realistic skin and fabric, soft warm lighting, simple pale lavender backdrop, head fully visible with margin for circular crop. Dignified and friendly. One person only, no real person likeness, no children, no text, no logos, no watermark, not a collage. Opaque background."
+    }
+  ]
+}

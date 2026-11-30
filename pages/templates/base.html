@@ -38,6 +38,8 @@
     <!-- Main Page Content -->
     <main class="container">
 
+        {% if messages %}<div class="site-messages" aria-live="polite">{% for message in messages %}<p class="profile-success">{{ message }}</p>{% endfor %}</div>{% endif %}
+
         {% block content %}
         {% endblock %}
 

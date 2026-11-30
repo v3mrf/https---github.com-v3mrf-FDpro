@@ -1,0 +1,8 @@
+<article class="review-card">
+    {% if review.photo_url %}<img src="{{ review.photo_url }}" alt="{{ review.author_name }}{% if review.is_demo %} — fictional generated reviewer{% endif %}" loading="lazy">{% else %}<span class="review-avatar avatar-placeholder" aria-hidden="true">{{ review.author_name|first }}</span>{% endif %}
+    <h3 dir="auto">{{ review.author_name }}</h3>
+    <p class="review-stars" aria-label="{{ review.rating }} out of 5">{{ review.stars }}</p>
+    <p class="review-text" dir="auto">{{ review.text }}</p>
+    <p><a href="{% url 'nanny_detail' review.nanny_id %}" dir="auto">{{ review.nanny.name }}</a></p>
+    {% if review.is_demo %}<span class="demo-badge">Fictional demo review · تقييم خيالي</span>{% else %}<span class="status-badge">Completed booking</span>{% endif %}
+</article>

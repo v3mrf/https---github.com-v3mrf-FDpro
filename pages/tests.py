@@ -537,7 +537,7 @@ class AccountRoleTests(TestCase):
 class ExistingAccountRoleMigrationTests(TransactionTestCase):
     def test_existing_accounts_and_records_survive_role_migration(self):
         before = [('pages', '0004_contactmessage')]
-        after = [('pages', '0007_userprofile_avatar')]
+        after = [('pages', '0008_marketplace')]
         executor = MigrationExecutor(connection)
         executor.migrate(before)
         try:
