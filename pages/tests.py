@@ -1,3 +1,357 @@
-from django.test import TestCase
+import secrets
 
-# Create your tests here.
+from django import forms
+from django.contrib.auth import SESSION_KEY, get_user_model
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.staticfiles import finders
+from django.test import Client, TestCase, override_settings
+from django.urls import reverse
+
+from .forms import RegisterForm, ServiceForm
+from .models import ContactMessage, Service, ServiceDetail
+
+User = get_user_model()
+
+
+@override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
+class AuthenticationTests(TestCase):
+    def setUp(self):
+        self.password = secrets.token_urlsafe(24)
+        self.user = User.objects.create_user('existing-user', password=self.password)
+
+    def registration_data(self, username='new-user'):
+        return {
+            'username': username,
+            'email': username + '@example.com',
+            'first_name': 'New',
+            'last_name': 'User',
+            'password1': self.password,
+            'password2': self.password,
+        }
+
+    def test_registration_uses_user_creation_form(self):
+        self.assertTrue(issubclass(RegisterForm, UserCreationForm))
+
+    def test_registration_creates_normal_user_and_logs_in(self):
+        response = self.client.post(reverse('register'), self.registration_data())
+        self.assertRedirects(response, reverse('service_list'))
+        user = User.objects.get(username='new-user')
+        self.assertTrue(user.check_password(self.password))
+        self.assertNotEqual(user.password, self.password)
+        self.assertEqual(user.email, 'new-user@example.com')
+        self.assertEqual(user.first_name, 'New')
+        self.assertFalse(user.is_staff)
+        self.assertFalse(user.is_superuser)
+        self.assertEqual(int(self.client.session[SESSION_KEY]), user.pk)
+
+    def test_registration_rejects_duplicate_username(self):
+        response = self.client.post(reverse('register'), self.registration_data('existing-user'))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('username', response.context['form'].errors)
+        self.assertEqual(User.objects.count(), 1)
+        self.assertNotIn(SESSION_KEY, self.client.session)
+
+    def test_registration_rejects_mismatched_passwords(self):
+        data = self.registration_data()
+        data['password2'] = secrets.token_urlsafe(24)
+        response = self.client.post(reverse('register'), data)
+        self.assertIn('password2', response.context['form'].errors)
+        self.assertFalse(User.objects.filter(username='new-user').exists())
+
+    def test_registration_rejects_weak_password(self):
+        data = self.registration_data()
+        data['password1'] = data['password2'] = '123'
+        response = self.client.post(reverse('register'), data)
+        self.assertIn('password2', response.context['form'].errors)
+        self.assertFalse(User.objects.filter(username='new-user').exists())
+
+    def test_login_accepts_valid_credentials(self):
+        response = self.client.post(reverse('login'), {'username': self.user.username, 'password': self.password})
+        self.assertRedirects(response, reverse('service_list'))
+        self.assertEqual(int(self.client.session[SESSION_KEY]), self.user.pk)
+
+    def test_login_rejects_invalid_credentials(self):
+        response = self.client.post(reverse('login'), {'username': self.user.username, 'password': secrets.token_urlsafe(24)})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context['form'].non_field_errors())
+        self.assertNotIn(SESSION_KEY, self.client.session)
+
+    def test_login_returns_to_requested_service_page(self):
+        destination = reverse('add_service')
+        response = self.client.get(reverse('login'), {'next': destination})
+        self.assertContains(response, 'name="next" value="' + destination + '"')
+        response = self.client.post(reverse('login'), {
+            'username': self.user.username, 'password': self.password, 'next': destination,
+        })
+        self.assertRedirects(response, destination)
+
+    def test_login_does_not_redirect_to_external_site(self):
+        response = self.client.post(reverse('login'), {
+            'username': self.user.username, 'password': self.password,
+            'next': 'https://example.org/untrusted',
+        })
+        self.assertRedirects(response, reverse('service_list'))
+
+    def test_logged_in_user_skips_login_and_registration(self):
+        self.client.force_login(self.user)
+        for name in ('login', 'register'):
+            with self.subTest(name=name):
+                self.assertRedirects(self.client.get(reverse(name)), reverse('service_list'))
+
+    def test_logout_requires_post_and_clears_session(self):
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.get(reverse('logout')).status_code, 405)
+        self.assertIn(SESSION_KEY, self.client.session)
+        self.assertRedirects(self.client.post(reverse('logout')), reverse('home'))
+        self.assertNotIn(SESSION_KEY, self.client.session)
+        response = self.client.get(reverse('service_list'))
+        self.assertEqual(response.status_code, 302)
+
+    def test_navigation_changes_after_login(self):
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, 'href="' + reverse('login') + '"')
+        self.assertContains(response, 'href="' + reverse('register') + '"')
+        self.client.force_login(self.user)
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, self.user.username)
+        self.assertContains(response, 'action="' + reverse('logout') + '"')
+        self.assertNotContains(response, 'href="' + reverse('login') + '"')
+        self.assertNotContains(response, 'href="' + reverse('register') + '"')
+
+    def test_authentication_forms_enforce_csrf(self):
+        client = Client(enforce_csrf_checks=True)
+        self.assertEqual(client.post(reverse('register'), self.registration_data()).status_code, 403)
+        self.assertEqual(client.post(reverse('login'), {}).status_code, 403)
+        client.force_login(self.user)
+        self.assertEqual(client.post(reverse('logout')).status_code, 403)
+        self.assertIn(SESSION_KEY, client.session)
+
+
+@override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
+class ServiceCRUDTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.owner = User.objects.create_user('owner', password=secrets.token_urlsafe(24))
+        cls.other = User.objects.create_user('other', password=secrets.token_urlsafe(24))
+        cls.service = Service.objects.create(user=cls.owner, name='Owner service', description='Owner description')
+        cls.other_service = Service.objects.create(user=cls.other, name='Other service', description='Private other description')
+        cls.legacy_service = Service.objects.create(name='Legacy unowned service', description='Legacy description')
+        cls.detail = ServiceDetail.objects.create(service=cls.service, title='Stored detail', description='Stored detail description')
+
+    def setUp(self):
+        self.client.force_login(self.owner)
+
+    def test_service_form_is_model_form_without_owner_field(self):
+        self.assertTrue(issubclass(ServiceForm, forms.ModelForm))
+        self.assertEqual(list(ServiceForm().fields), ['name', 'description'])
+
+    def test_all_service_routes_require_login(self):
+        self.client.logout()
+        routes = [reverse('service_list'), reverse('add_service')]
+        routes += [reverse(name, args=[self.service.pk]) for name in ('service_detail', 'service_update', 'service_delete')]
+        for path in routes:
+            for method in ('get', 'post'):
+                with self.subTest(path=path, method=method):
+                    response = getattr(self.client, method)(path)
+                    self.assertRedirects(response, reverse('login') + '?next=' + path, fetch_redirect_response=False)
+
+    def test_list_contains_only_current_users_services(self):
+        response = self.client.get(reverse('service_list'))
+        self.assertQuerySetEqual(response.context['services'], [self.service])
+        self.assertContains(response, self.service.name)
+        self.assertNotContains(response, self.other_service.name)
+        self.assertNotContains(response, self.legacy_service.name)
+
+    def test_list_displays_description_once_and_named_links(self):
+        response = self.client.get(reverse('service_list'))
+        self.assertContains(response, self.service.description, count=1)
+        self.assertContains(response, '<h3>Description</h3>', html=True)
+        self.assertNotContains(response, 'Service Details')
+        self.assertNotContains(response, 'No details available.')
+        self.assertNotContains(response, self.detail.description)
+        for name in ('service_detail', 'service_update', 'service_delete'):
+            self.assertContains(response, 'href="' + reverse(name, args=[self.service.pk]) + '"')
+        self.assertContains(response, 'href="' + reverse('add_service') + '"')
+
+    def test_detail_displays_description_without_removing_stored_details(self):
+        response = self.client.get(reverse('service_detail', args=[self.service.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.service.description, count=1)
+        self.assertNotContains(response, 'Service Details')
+        self.assertNotContains(response, 'No details available.')
+        self.assertNotContains(response, self.detail.description)
+        self.assertTrue(ServiceDetail.objects.filter(pk=self.detail.pk).exists())
+
+    def test_description_preserves_newlines_and_escapes_html(self):
+        self.service.description = 'First line\n<script>alert(1)</script>'
+        self.service.save()
+        for name, args in (('service_list', []), ('service_detail', [self.service.pk])):
+            with self.subTest(name=name):
+                response = self.client.get(reverse(name, args=args))
+                self.assertContains(response, 'First line<br>&lt;script&gt;alert(1)&lt;/script&gt;', html=True)
+                self.assertNotContains(response, '<script>alert(1)</script>')
+
+    def test_create_and_update_share_template_and_instance(self):
+        create = self.client.get(reverse('add_service'))
+        update = self.client.get(reverse('service_update', args=[self.service.pk]))
+        for response in (create, update):
+            self.assertTemplateUsed(response, 'add_service.html')
+        self.assertIsNone(create.context['form'].instance.pk)
+        self.assertEqual(update.context['form'].instance.pk, self.service.pk)
+        self.assertEqual(update.context['form'].initial['name'], self.service.name)
+        self.assertContains(create, 'action="' + reverse('add_service') + '"')
+        self.assertContains(update, 'action="' + reverse('service_update', args=[self.service.pk]) + '"')
+
+    def test_create_assigns_current_user_and_ignores_forged_owner(self):
+        response = self.client.post(reverse('add_service'), {
+            'name': 'Created service', 'description': 'Created description', 'user': self.other.pk,
+        })
+        self.assertRedirects(response, reverse('service_list'))
+        created = Service.objects.get(name='Created service')
+        self.assertEqual(created.user, self.owner)
+        self.assertFalse(self.owner.is_staff)
+
+    def test_invalid_create_shows_errors_without_saving(self):
+        before = Service.objects.count()
+        response = self.client.post(reverse('add_service'), {'name': '', 'description': ''})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('name', response.context['form'].errors)
+        self.assertIn('description', response.context['form'].errors)
+        self.assertEqual(Service.objects.count(), before)
+
+    def test_update_changes_same_record_and_preserves_owner_and_details(self):
+        before = Service.objects.count()
+        response = self.client.post(reverse('service_update', args=[self.service.pk]), {
+            'name': 'Updated service', 'description': 'Updated description', 'user': self.other.pk,
+        })
+        self.assertRedirects(response, reverse('service_list'))
+        self.service.refresh_from_db()
+        self.assertEqual(self.service.name, 'Updated service')
+        self.assertEqual(self.service.description, 'Updated description')
+        self.assertEqual(self.service.user, self.owner)
+        self.assertEqual(Service.objects.count(), before)
+        self.assertTrue(ServiceDetail.objects.filter(pk=self.detail.pk).exists())
+
+    def test_invalid_update_preserves_existing_record(self):
+        response = self.client.post(reverse('service_update', args=[self.service.pk]), {'name': '', 'description': ''})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context['form'].errors)
+        self.service.refresh_from_db()
+        self.assertEqual(self.service.name, 'Owner service')
+
+    def test_delete_get_only_displays_confirmation(self):
+        response = self.client.get(reverse('service_delete', args=[self.service.pk]))
+        self.assertTemplateUsed(response, 'service_confirm_delete.html')
+        self.assertContains(response, self.service.name)
+        self.assertContains(response, 'action="' + reverse('service_delete', args=[self.service.pk]) + '"')
+        self.assertContains(response, 'href="' + reverse('service_detail', args=[self.service.pk]) + '"')
+        self.assertTrue(Service.objects.filter(pk=self.service.pk).exists())
+
+    def test_delete_post_removes_only_selected_service(self):
+        response = self.client.post(reverse('service_delete', args=[self.service.pk]))
+        self.assertRedirects(response, reverse('service_list'))
+        self.assertFalse(Service.objects.filter(pk=self.service.pk).exists())
+        self.assertTrue(Service.objects.filter(pk=self.other_service.pk).exists())
+        self.assertTrue(Service.objects.filter(pk=self.legacy_service.pk).exists())
+
+    def test_other_users_direct_get_and_post_requests_return_404(self):
+        for name in ('service_detail', 'service_update', 'service_delete'):
+            for method in ('get', 'post'):
+                with self.subTest(name=name, method=method):
+                    response = getattr(self.client, method)(reverse(name, args=[self.other_service.pk]), {
+                        'name': 'Unauthorized edit', 'description': 'Unauthorized description',
+                    })
+                    self.assertEqual(response.status_code, 404)
+        self.other_service.refresh_from_db()
+        self.assertEqual(self.other_service.name, 'Other service')
+        self.assertEqual(self.other_service.user, self.other)
+
+    def test_missing_and_unowned_services_return_404(self):
+        for pk in (999999, self.legacy_service.pk):
+            for name in ('service_detail', 'service_update', 'service_delete'):
+                with self.subTest(pk=pk, name=name):
+                    self.assertEqual(self.client.get(reverse(name, args=[pk])).status_code, 404)
+
+    def test_user_without_services_sees_empty_state(self):
+        user = User.objects.create_user('empty-user')
+        self.client.force_login(user)
+        response = self.client.get(reverse('service_list'))
+        self.assertContains(response, 'No Services Yet')
+        self.assertContains(response, 'Create Your First Service')
+        self.assertNotContains(response, self.service.name)
+
+    def test_service_write_operations_require_csrf(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.owner)
+        for name, args in (('add_service', []), ('service_update', [self.service.pk]), ('service_delete', [self.service.pk])):
+            with self.subTest(name=name):
+                self.assertEqual(client.post(reverse(name, args=args), {}).status_code, 403)
+        self.assertTrue(Service.objects.filter(pk=self.service.pk).exists())
+
+
+@override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
+class TwoUserWorkflowTests(TestCase):
+    def test_two_registered_accounts_can_only_manage_their_own_services(self):
+        clients = [Client(), Client()]
+        records = []
+        for index, client in enumerate(clients):
+            username = 'workflow-user-' + str(index)
+            password = secrets.token_urlsafe(24)
+            response = client.post(reverse('register'), {
+                'username': username, 'email': username + '@example.com',
+                'password1': password, 'password2': password,
+            })
+            self.assertRedirects(response, reverse('service_list'))
+            user = User.objects.get(username=username)
+            self.assertFalse(user.is_staff)
+            self.assertRedirects(client.post(reverse('logout')), reverse('home'))
+            self.assertRedirects(client.post(reverse('login'), {'username': username, 'password': password}), reverse('service_list'))
+            self.assertRedirects(client.post(reverse('add_service'), {
+                'name': 'Workflow service ' + str(index), 'description': 'Personal description ' + str(index),
+            }), reverse('service_list'))
+            records.append(Service.objects.get(user=user))
+        for index, client in enumerate(clients):
+            own, other = records[index], records[1 - index]
+            listing = client.get(reverse('service_list'))
+            self.assertContains(listing, own.name)
+            self.assertNotContains(listing, other.name)
+            self.assertEqual(client.get(reverse('service_detail', args=[own.pk])).status_code, 200)
+            for name in ('service_detail', 'service_update', 'service_delete'):
+                for method in ('get', 'post'):
+                    self.assertEqual(getattr(client, method)(reverse(name, args=[other.pk]), {
+                        'name': 'Forbidden', 'description': 'Forbidden',
+                    }).status_code, 404)
+            self.assertRedirects(client.post(reverse('service_update', args=[own.pk]), {
+                'name': 'Updated own service ' + str(index), 'description': 'Updated own description',
+            }), reverse('service_list'))
+            own.refresh_from_db()
+            self.assertEqual(own.name, 'Updated own service ' + str(index))
+        for client, own in zip(clients, records):
+            self.assertEqual(client.get(reverse('service_delete', args=[own.pk])).status_code, 200)
+            self.assertRedirects(client.post(reverse('service_delete', args=[own.pk])), reverse('service_list'))
+        self.assertEqual(Service.objects.count(), 0)
+        self.assertEqual(User.objects.count(), 2)
+
+
+class ExistingWebsiteTests(TestCase):
+    def test_public_pages_and_auth_forms_still_render(self):
+        for name in ('home', 'about', 'services', 'contact', 'login', 'register'):
+            with self.subTest(name=name):
+                self.assertEqual(self.client.get(reverse(name)).status_code, 200)
+
+    def test_contact_form_still_saves_messages(self):
+        response = self.client.post(reverse('contact'), {
+            'name': 'Visitor', 'email': 'visitor@example.com', 'message': 'A childcare enquiry',
+        })
+        self.assertRedirects(response, reverse('contact'))
+        self.assertTrue(ContactMessage.objects.filter(name='Visitor', message='A childcare enquiry').exists())
+
+    def test_original_styles_and_images_are_available(self):
+        for asset in ('style.css', 'nanny.gif', 'um-ahmed.png', 'um-khaled.png', 'um-abdullah.png'):
+            with self.subTest(asset=asset):
+                self.assertIsNotNone(finders.find(asset))
+
+    def test_private_project_files_are_not_static_assets(self):
+        for name in ('db.sqlite3', '.django-secret-key', 'nannins/settings.py', '.local-backups/before-crud-inventory.json'):
+            with self.subTest(name=name):
+                self.assertIsNone(finders.find(name))

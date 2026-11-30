@@ -10,7 +10,10 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
+
+from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,7 +23,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-_vb_7)52+)3t=9%b7bwe)zq7@bmd8t#*@a1=t6yam&-_e6dnfn'
+# Keep the development key on this computer; deployments can set the environment.
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    secret_file = BASE_DIR / '.django-secret-key'
+    try:
+        SECRET_KEY = secret_file.read_text(encoding='utf-8').strip()
+    except FileNotFoundError:
+        SECRET_KEY = get_random_secret_key()
+        with secret_file.open('x', encoding='utf-8') as handle:
+            handle.write(SECRET_KEY)
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -116,9 +128,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
-STATICFILES_DIRS = [
-    BASE_DIR,
-]
+# AppDirectoriesFinder serves pages/static without exposing project files.
+STATICFILES_DIRS = []
 
 
 # Email

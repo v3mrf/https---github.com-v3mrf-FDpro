@@ -1,80 +1,168 @@
 
 {% extends 'base.html' %}
 {% load static %}
-    {% block title %}Nannies - Our Nannies{% endblock %}
- 
-    
-{% block content %}
-    <h2>Professional Childcare You Can Trust</h2>
 
-    <img src="{% static 'nanny.gif' %}"
-         alt="Professional and trusted nannies"
-         width="400">
+{% block title %}Nannies - Our Nannies{% endblock %}
+
+{% block content %}
+
+<section class="nannies-intro">
+
+    <div class="nannies-image">
+
+        <img src="{% static 'nanny.gif' %}"
+             alt="Professional and trusted nannies">
+
+    </div>
+
+    <div class="nannies-description">
+
+        <h1>Professional Childcare You Can Trust</h1>
+
+        <p>
+            Our nannies are experienced, responsible,
+            caring, and professional.
+            They have excellent childcare skills and
+            understand the needs of children of different ages.
+        </p>
+
+        <a href="{% url 'service_list' %}" class="button">
+            Explore Our Services
+        </a>
+
+    </div>
+
+</section>
+
+<section class="section">
 
     <h2>Why Choose Our Nannies?</h2>
 
-    <p>
-        Our nannies are experienced, responsible, caring, and professional.
-        They have excellent childcare skills and understand the needs of
-        children of different ages.
+    <div class="grid">
+
+        <div class="card">
+
+            <h3>Safety and Trust</h3>
+
+            <p>
+                We carefully choose reliable and patient
+                nannies who always put children's safety,
+                comfort, and happiness first.
+            </p>
+
+        </div>
+
+        <div class="card">
+
+            <h3>Experience and Skills</h3>
+
+            <p>
+                Our nannies are highly capable and know
+                how to create a safe, friendly, and
+                positive environment for children.
+            </p>
+
+        </div>
+
+        <div class="card">
+
+            <h3>Daily Childcare</h3>
+
+            <p>
+                Our nannies can help with daily routines,
+                activities, playtime, and general childcare.
+            </p>
+
+        </div>
+
+        <div class="card">
+
+            <h3>Peace of Mind</h3>
+
+            <p>
+                With Nannies, parents can feel confident
+                and comfortable knowing that their children
+                are in safe and caring hands.
+            </p>
+
+        </div>
+
+    </div>
+
+    <p class="nannies-summary">
+        We understand that parents want the best care
+        for their children. That is why we focus on
+        providing professional, trustworthy, and
+        high-quality childcare services.
     </p>
 
-    <p>
-        We carefully choose reliable and patient nannies who always put
-        children's safety, comfort, and happiness first.
-    </p>
+</section>
 
-    <p>
-        Our nannies are highly capable and know how to create a safe,
-        friendly, and positive environment for children. They can help
-        with daily routines, activities, playtime, and general childcare.
-    </p>
+<section class="pricing-section">
 
-    <p>
-        We understand that parents want the best care for their children.
-        That is why we focus on providing professional, trustworthy,
-        and high-quality childcare services.
-    </p>
-
-    <p>
-        With Nannies, parents can feel confident and comfortable knowing
-        that their children are in safe and caring hands.
-    </p>
     <h2>Nannies Prices</h2>
 
-<table border="1">
+    <p>Choose the childcare service that suits your needs.</p>
 
-    <tr>
-        <th>Service</th>
-        <th>Hours</th>
-        <th>Price</th>
-    </tr>
+    <div class="pricing-table-wrapper">
 
-    <tr>
-        <td>Short Visit</td>
-        <td>2 Hours</td>
-        <td>8 KD</td>
-    </tr>
+        <table class="pricing-table">
 
-    <tr>
-        <td>Half Day</td>
-        <td>4 Hours</td>
-        <td>15 KD</td>
-    </tr>
+            <thead>
 
-    <tr>
-        <td>Full Day</td>
-        <td>8 Hours</td>
-        <td>25 KD</td>
-    </tr>
+                <tr>
+                    <th>Service</th>
+                    <th>Hours</th>
+                    <th>Price</th>
+                </tr>
 
-</table>
+            </thead>
 
-<h2>External Website</h2>
+            <tbody>
 
-<p>
-    You can also visit
-    <a href="https://www.google.com">Google</a>
-    for more information.
-</p>
+                <tr>
+                    <td>Short Visit</td>
+                    <td>2 Hours</td>
+                    <td>8 KD</td>
+                </tr>
+
+                <tr>
+                    <td>Half Day</td>
+                    <td>4 Hours</td>
+                    <td>15 KD</td>
+                </tr>
+
+                <tr>
+                    <td>Full Day</td>
+                    <td>8 Hours</td>
+                    <td>25 KD</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <a href="{% url 'service_list' %}" class="button">
+        View Available Services
+    </a>
+
+</section>
+
+<section class="home-cta">
+
+    <h2>External Website</h2>
+
+    <p>You can also visit Google for more information.</p>
+
+    <a href="https://www.google.com"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="button">
+        Visit Google
+    </a>
+
+</section>
+
 {% endblock %}

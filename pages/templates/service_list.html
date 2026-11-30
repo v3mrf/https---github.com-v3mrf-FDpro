@@ -2,19 +2,27 @@
 {% extends 'base.html' %}
 
 {% block title %}
-Our Services | Nannies
+My Services | Nannies
 {% endblock %}
 
 {% block content %}
 
 <section class="services-page">
 
-    <h1 class="page-title">Our Services</h1>
+    <h1 class="page-title">My Services</h1>
 
     <p class="services-intro">
-        Discover our professional childcare services
-        designed for your family.
+        Welcome, {{ user.username }}!
+        Manage your personal childcare services.
     </p>
+
+    {% if user.is_authenticated %}
+
+        <a href="{% url 'add_service' %}" class="button">
+            + Add Service
+        </a>
+
+    {% endif %}
 
     <div class="services-grid">
 
@@ -23,31 +31,58 @@ Our Services | Nannies
         <div class="service-card">
 
             <h2>{{ service.name }}</h2>
-            <p>{{ service.description }}</p>
+
+            <p class="service-owner">
+                Created by: {{ service.user.username }}
+            </p>
 
             <div class="service-details">
 
-                <h3>Service Details</h3>
+                <h3>Description</h3>
 
-                {% for detail in service.servicedetail_set.all %}
+                <p>{{ service.description|linebreaksbr }}</p>
 
-                <div class="detail-card">
-                    <h4>{{ detail.title }}</h4>
-                    <p>{{ detail.description }}</p>
-                </div>
+            </div>
 
-                {% empty %}
-                <p>No details available.</p>
-                {% endfor %}
+            <div class="service-actions">
+
+                <a href="{% url 'service_detail' service.pk %}">
+                    View Details
+                </a>
+
+                {% if service.user == user %}
+
+                    <a href="{% url 'service_update' service.pk %}">
+                        Edit
+                    </a>
+
+                    <a href="{% url 'service_delete' service.pk %}">
+                        Delete
+                    </a>
+
+                {% endif %}
 
             </div>
 
         </div>
 
         {% empty %}
-        <p class="empty-services">
-            No services available.
-        </p>
+
+            <div class="empty-services">
+
+                <h2>No Services Yet</h2>
+
+                <p>
+                    You have not created any services yet.
+                    Add your first service to get started.
+                </p>
+
+                <a href="{% url 'add_service' %}" class="button">
+                    Create Your First Service
+                </a>
+
+            </div>
+
         {% endfor %}
 
     </div>

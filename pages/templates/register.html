@@ -1,89 +1,115 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <title>Nannies - Register</title>
-    <link rel="stylesheet" href="{% static 'style.css' %}">
-</head>
+{% extends 'base.html' %}
 
-<body>
+{% block title %}
+Register | Nannies
+{% endblock %}
 
-<header>
-    <h1>Create an Account</h1>
+{% block content %}
 
-{% include 'nav.html' %}
-</header>
+<section class="auth-page">
 
-<main>
+    <div class="auth-card">
 
-   
+        <h1>Create an Account</h1>
 
-    <p>Register to start using Nannies.</p>
+        <p class="auth-intro">
+            Register to start using Nannies.
+        </p>
 
-    <form>
+        <form method="POST" action="{% url 'register' %}">
 
-        <label for="fullname">Full Name:</label>
-        <br>
-        <input type="text"
-               id="fullname"
-               name="fullname"
-               required>
+            {% csrf_token %}
 
-        <br><br>
+            {% if form.errors %}
 
-        <label for="email">Email:</label>
-        <br>
-        <input type="email"
-               id="email"
-               name="email"
-               required>
+                <div class="auth-error">
 
-        <br><br>
+                    {{ form.non_field_errors }}
 
-        <label for="phone">Phone Number:</label>
-        <br>
-        <input type="tel"
-               id="phone"
-               name="phone"
-               required>
+                    {% for field in form %}
 
-        <br><br>
+                        {% for error in field.errors %}
 
-        <label for="password">Password:</label>
-        <br>
-        <input type="password"
-               id="password"
-               name="password"
-               required>
+                            <p>{{ field.label }}: {{ error }}</p>
 
-        <br><br>
+                        {% endfor %}
 
-        <label for="confirm-password">Confirm Password:</label>
-        <br>
-        <input type="password"
-               id="confirm-password"
-               name="confirm-password"
-               required>
+                    {% endfor %}
 
-        <br><br>
+                </div>
 
-        <input type="submit" value="Register">
+            {% endif %}
 
-    </form>
+            <label for="id_username">Username</label>
 
-    <p>
-        Already have an account?
-        <a href="login.html">Login here</a>
-    </p>
+            <input type="text"
+                   id="id_username"
+                   name="username"
+                   placeholder="Choose a username"
+                   value="{{ form.username.value|default_if_none:'' }}"
+                   autocomplete="username"
+                   required>
 
-</main>
+            <label for="id_first_name">First Name</label>
 
-<footer>
-    <p>&copy; 2026 Nannies. All rights reserved.</p>
-</footer>
+            <input type="text"
+                   id="id_first_name"
+                   name="first_name"
+                   placeholder="Enter your first name"
+                   value="{{ form.first_name.value|default_if_none:'' }}">
 
-</body>
+            <label for="id_last_name">Last Name</label>
 
-</html>
+            <input type="text"
+                   id="id_last_name"
+                   name="last_name"
+                   placeholder="Enter your last name"
+                   value="{{ form.last_name.value|default_if_none:'' }}">
+
+            <label for="id_email">Email</label>
+
+            <input type="email"
+                   id="id_email"
+                   name="email"
+                   placeholder="Enter your email"
+                   value="{{ form.email.value|default_if_none:'' }}"
+                   autocomplete="email"
+                   required>
+
+            <label for="id_password1">Password</label>
+
+            <input type="password"
+                   id="id_password1"
+                   name="password1"
+                   placeholder="Create a password"
+                   autocomplete="new-password"
+                   required>
+
+            <label for="id_password2">
+                Confirm Password
+            </label>
+
+            <input type="password"
+                   id="id_password2"
+                   name="password2"
+                   placeholder="Confirm your password"
+                   autocomplete="new-password"
+                   required>
+
+            <button type="submit" class="button">
+                Create Account
+            </button>
+
+        </form>
+
+        <p class="auth-footer">
+            Already have an account?
+            <a href="{% url 'login' %}">Login here</a>
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

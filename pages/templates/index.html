@@ -5,22 +5,113 @@
 
 {% block content %}
 
-<h2>Welcome to Nannies</h2>
+<section class="hero">
 
-<p>
-    Find trusted babysitters and book
-    childcare services by the hour.
-</p>
+    <div class="hero-card">
 
-<h2>Our Pages</h2>
+        <h1>Welcome to Nannies</h1>
 
-<ol>
-    <li><a href="{% url 'home' %}">Home</a></li>
-    <li><a href="{% url 'about' %}">Our Nannies</a></li>
-    <li><a href="{% url 'services' %}">Reviews</a></li>
-    <li><a href="{% url 'contact' %}">Contact Us</a></li>
-    <li><a href="{% url 'login' %}">Login</a></li>
-    <li><a href="{% url 'register' %}">Register</a></li>
-</ol>
+        <p>
+            Find trusted babysitters and book
+            childcare services by the hour.
+        </p>
+
+        <a href="{% url 'service_list' %}" class="button">
+            Explore Our Services
+        </a>
+
+    </div>
+
+</section>
+
+<section class="section">
+
+    <h2>Discover Nannies</h2>
+
+    <div class="grid">
+
+        <div class="card">
+
+            <h3>Our Nannies</h3>
+
+            <p>
+                Learn more about our childcare team.
+            </p>
+
+            <a href="{% url 'about' %}" class="button">
+                Meet Our Nannies
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>Our Services</h3>
+
+            <p>
+                Explore childcare services for your family.
+            </p>
+
+            <a href="{% url 'service_list' %}" class="button">
+                View Services
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>Customer Reviews</h3>
+
+            <p>
+                Discover what families say about Nannies.
+            </p>
+
+            <a href="{% url 'services' %}" class="button">
+                Read Reviews
+            </a>
+
+        </div>
+
+        <div class="card">
+
+            <h3>Contact Us</h3>
+
+            <p>
+                Have a question? Get in touch with us.
+            </p>
+
+            <a href="{% url 'contact' %}" class="button">
+                Contact Us
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% if not user.is_authenticated %}
+
+<section class="home-cta">
+
+    <h2>Join Nannies Today</h2>
+
+    <p>Create your account and explore our services.</p>
+
+    <div class="home-actions">
+
+        <a href="{% url 'register' %}" class="button">
+            Create Account
+        </a>
+
+        <a href="{% url 'login' %}" class="button">
+            Login
+        </a>
+
+    </div>
+
+</section>
+
+{% endif %}
 
 {% endblock %}

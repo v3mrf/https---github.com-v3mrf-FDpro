@@ -2,29 +2,55 @@
 {% extends 'base.html' %}
 
 {% block title %}
-Add Service | Nannies
+    {% if form.instance.pk %}
+        Edit Service | Nannies
+    {% else %}
+        Add Service | Nannies
+    {% endif %}
 {% endblock %}
 
 {% block content %}
 
 <section class="services-page">
 
-    <h1 class="page-title">Add New Service</h1>
+    {% if form.instance.pk %}
 
-    <p class="services-intro">
-        Add a new childcare service to Nannies.
-    </p>
+        <h1 class="page-title">Edit Service</h1>
+
+        <p class="services-intro">
+            Update your childcare service.
+        </p>
+
+    {% else %}
+
+        <h1 class="page-title">Add New Service</h1>
+
+        <p class="services-intro">
+            Add a new childcare service to Nannies.
+        </p>
+
+    {% endif %}
 
     <div class="service-card add-service-form">
 
-        <form method="POST">
+        <form method="POST"
+              action="{% if form.instance.pk %}{% url 'service_update' form.instance.pk %}{% else %}{% url 'add_service' %}{% endif %}">
             {% csrf_token %}
 
             {{ form.as_p }}
 
             <button type="submit" class="button">
-                Save Service
+                {% if form.instance.pk %}
+                    Update Service
+                {% else %}
+                    Save Service
+                {% endif %}
             </button>
+
+            <a href="{% url 'service_list' %}">
+                Cancel
+            </a>
+
         </form>
 
     </div>

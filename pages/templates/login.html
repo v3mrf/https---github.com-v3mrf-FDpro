@@ -1,65 +1,75 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <title>Nannies - Login</title>
-    <link rel="stylesheet" href="{% static 'style.css' %}">
-</head>
+{% extends 'base.html' %}
 
-<body>
+{% block title %}
+Login | Nannies
+{% endblock %}
 
+{% block content %}
 
+<section class="auth-page">
 
+    <div class="auth-card">
 
-<header>
-    <h1>Login</h1>
+        <h1>Welcome Back</h1>
 
-{% include 'nav.html' %}
-</header>
+        <p class="auth-intro">
+            Please login to your Nannies account.
+        </p>
 
-<main>
+        <form method="POST" action="{% url 'login' %}">
 
-   
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
 
-    <p>Welcome back! Please login to your account.</p>
+            {% if form.errors %}
 
-    <form>
+                <div class="auth-error">
 
-        <label for="email">Email:</label>
-        <br>
-        <input type="email"
-               id="email"
-               name="email"
-               required>
+                    {{ form.non_field_errors }}
 
-        <br><br>
+                    {% for field in form %}
+                        {{ field.errors }}
+                    {% endfor %}
 
-        <label for="password">Password:</label>
-        <br>
-        <input type="password"
-               id="password"
-               name="password"
-               required>
+                </div>
 
-        <br><br>
+            {% endif %}
 
-        <input type="submit" value="Login">
+            <label for="id_username">Username</label>
 
-    </form>
+            <input type="text"
+                   id="id_username"
+                   name="username"
+                   placeholder="Enter your username"
+                   value="{{ form.username.value|default_if_none:'' }}"
+                   autocomplete="username"
+                   required>
 
-    <p>
-        Don't have an account?
-        <a href="register.html">Create an account</a>
-    </p>
+            <label for="id_password">Password</label>
 
-</main>
+            <input type="password"
+                   id="id_password"
+                   name="password"
+                   placeholder="Enter your password"
+                   autocomplete="current-password"
+                   required>
 
-<footer>
-    <p>&copy; 2026 Nannies. All rights reserved.</p>
-</footer>
+            <button type="submit" class="button">
+                Login
+            </button>
 
-</body>
+        </form>
 
-</html>
+        <p class="auth-footer">
+            Don't have an account?
+            <a href="{% url 'register' %}">
+                Create an account
+            </a>
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,53 +1,62 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <title>Nannies - Contact Us</title>
-    <link rel="stylesheet" href="{% static 'style.css' %}">
-</head>
+{% extends 'base.html' %}
 
-<body>
+{% block title %}
+Contact Us | Nannies
+{% endblock %}
 
-<header>
-    <h1>Contact Us</h1>
+{% block content %}
 
+<section class="auth-page">
 
-       {% include 'nav.html' %}
+    <div class="auth-card contact-form">
 
-</header>
+        <h1>Contact Us</h1>
 
-<main>
+        <p class="auth-intro">
+            Have a question? Send us a message.
+        </p>
 
-    <h2>Send Us a Message</h2>
+        <form method="POST">
 
-    <form>
+            {% csrf_token %}
 
-        <label for="name">Name:</label>
-        <input type="text" id="name" name="name" required>
+            <label for="name">Full Name</label>
 
-        <br><br>
+            <input type="text"
+                   id="name"
+                   name="name"
+                   placeholder="Enter your name"
+                   required>
 
-        <label for="email">Email:</label>
-        <input type="email" id="email" name="email" required>
+            <label for="email">Email</label>
 
-        <br><br>
+            <input type="email"
+                   id="email"
+                   name="email"
+                   placeholder="Enter your email"
+                   required>
 
-        <label for="message">Message:</label>
-        <textarea id="message" name="message" required></textarea>
+            <label for="message">Message</label>
 
-        <br><br>
+            <textarea id="message"
+                      name="message"
+                      placeholder="Write your message here..."
+                      rows="6"
+                      required></textarea>
 
-        <input type="submit" value="Send">
+            <button type="submit" class="button">
+                Send Message
+            </button>
 
-    </form>
+        </form>
 
-</main>
+        <p class="auth-footer">
+            We look forward to hearing from you.
+        </p>
 
-<footer>
-    <p>&copy; 2026 Nannies. All rights reserved.</p>
-</footer>
+    </div>
 
-</body>
-</html>
+</section>
+
+{% endblock %}

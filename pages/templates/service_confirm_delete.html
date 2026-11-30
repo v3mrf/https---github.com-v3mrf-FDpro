@@ -1,0 +1,40 @@
+
+{% extends 'base.html' %}
+
+{% block title %}
+Delete Service | Nannies
+{% endblock %}
+
+{% block content %}
+
+<section class="services-page">
+
+    <h1 class="page-title">Delete Service</h1>
+
+    <div class="service-card">
+
+        <h2>Are you sure you want to delete this service?</h2>
+
+        <h3>{{ service.name }}</h3>
+
+        <p>{{ service.description }}</p>
+
+        <form method="POST" action="{% url 'service_delete' service.pk %}">
+
+            {% csrf_token %}
+
+            <button type="submit">
+                Delete
+            </button>
+
+            <a href="{% url 'service_detail' service.pk %}">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

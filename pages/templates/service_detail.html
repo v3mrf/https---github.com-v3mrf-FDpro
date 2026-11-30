@@ -1,0 +1,52 @@
+
+{% extends 'base.html' %}
+
+{% block title %}
+Service Description | Nannies
+{% endblock %}
+
+{% block content %}
+
+<section class="services-page">
+
+    <h1 class="page-title">{{ service.name }}</h1>
+
+    <div class="service-card">
+
+        <p class="service-owner">
+            Created by: {{ service.user.username }}
+        </p>
+
+        <div class="service-details">
+
+            <h3>Description</h3>
+
+            <p>{{ service.description|linebreaksbr }}</p>
+
+        </div>
+
+        <div class="service-actions">
+
+            {% if service.user == user %}
+
+                <a href="{% url 'service_update' service.pk %}">
+                    Edit
+                </a>
+
+                <a href="{% url 'service_delete' service.pk %}">
+                    Delete
+                </a>
+
+            {% endif %}
+
+            <a href="{% url 'service_list' %}">
+                Back to My Services
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,164 +1,283 @@
+
+/* ==================================
+   NANNIES WEBSITE - COMPLETE DESIGN
+================================== */
+
+:root {
+    --primary: #5b4bc4;
+    --primary-dark: #4939a8;
+    --secondary: #2f2a55;
+    --background: #f7f7fb;
+    --white: #ffffff;
+    --text: #222222;
+    --muted: #666666;
+    --border: #e3e1ed;
+    --danger: #dc3545;
+    --warning: #d97706;
+}
+
 * {
     box-sizing: border-box;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
     font-family: Arial, sans-serif;
-    background-color: #f7f7fb;
-    color: #222;
+    background-color: var(--background);
+    color: var(--text);
     line-height: 1.6;
 }
 
 .container {
-    width: 90%;
-    max-width: 1000px;
+    width: 94%;
+    max-width: 1400px;
     margin: auto;
 }
 
-/* Header */
-header {
-    background-color: #5b4bc4;
-    color: white;
-    padding: 18px 0;
+main {
+    flex: 1;
 }
 
-/* Flexbox for navbar */
+/* ==================================
+   HEADER AND NAVIGATION
+================================== */
+
+header {
+    background: linear-gradient(
+        120deg, #5b4bc4, #4939a8
+    );
+    color: white;
+    padding: 20px 0;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+}
+
+header .container {
+    width: 96%;
+    max-width: 1600px;
+}
+
 .topbar {
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
     align-items: center;
+    gap: 18px;
 }
 
 .topbar h1 {
     margin: 0;
+    font-size: 34px;
+    letter-spacing: 1px;
 }
 
 nav {
     display: flex;
-    gap: 24px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 10px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255,255,255,0.2);
 }
 
 nav a {
+    display: inline-block;
     color: white;
     text-decoration: none;
+    font-size: 15px;
     font-weight: bold;
+    padding: 10px 18px;
+    border-radius: 8px;
+    white-space: nowrap;
+    transition: 0.25s ease;
 }
 
 nav a:hover {
-    text-decoration: underline;
+    background-color: rgba(255,255,255,0.18);
+    text-decoration: none;
+    transform: translateY(-2px);
 }
 
-/* Home section */
+nav a.active {
+    background-color: rgba(255,255,255,0.25);
+}
+
+nav a[href*="register"] {
+    background-color: white;
+    color: var(--primary);
+}
+
+nav a[href*="add-service"] {
+    background-color: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.4);
+}
+
+/* ==================================
+   HOME PAGE
+================================== */
+
 .hero {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 30px;
-    padding: 60px 0;
+    gap: 40px;
+    padding: 80px 0;
 }
 
 .hero > div {
     flex: 1;
+    min-width: 0;
 }
 
 .hero h2 {
-    font-size: 36px;
+    color: var(--secondary);
+    font-size: 42px;
+    line-height: 1.2;
     margin-top: 0;
+}
+
+.hero p {
+    color: var(--muted);
+    font-size: 17px;
 }
 
 .hero-card {
     background-color: white;
-    border: 1px solid #ddd;
-    border-radius: 12px;
-    padding: 30px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 35px;
+    box-shadow: 0 10px 30px rgba(91,75,196,0.1);
 }
 
-/* Button */
+/* ==================================
+   GENERAL BUTTONS
+================================== */
+
 .button {
     display: inline-block;
     margin-top: 12px;
-    padding: 10px 18px;
-    background-color: #5b4bc4;
+    padding: 12px 22px;
+    background-color: var(--primary);
     color: white;
     text-decoration: none;
-    border-radius: 7px;
+    border: none;
+    border-radius: 9px;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.25s ease;
 }
 
-/* Sections */
+.button:hover {
+    background-color: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+/* ==================================
+   SECTIONS AND TITLES
+================================== */
+
 .section {
-    padding: 45px 0;
+    padding: 55px 0;
 }
 
 .section > h2,
 .page-title {
     text-align: center;
+    color: var(--secondary);
+    font-size: 34px;
     margin-bottom: 30px;
 }
 
-/* Grid - 3 columns */
 .grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
 }
 
-/* Cards */
+/* ==================================
+   GENERAL CARDS
+================================== */
+
 .card {
     background-color: white;
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.05);
+    transition: 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(91,75,196,0.12);
 }
 
 .card h3 {
-    color: #5b4bc4;
+    color: var(--primary);
 }
 
-/* Nanny image area */
 .photo {
-    height: 150px;
+    height: 190px;
     background-color: #e8e6f7;
-    border-radius: 8px;
-
+    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-
-    color: #5b4bc4;
+    color: var(--primary);
     font-weight: bold;
+    overflow: hidden;
 }
 
-/* Contact */
+.photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ==================================
+   CONTACT PAGE
+================================== */
+
 .contact {
     background-color: white;
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    padding: 25px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 30px;
     margin-bottom: 40px;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.05);
 }
 
-/* Footer */
-footer {
-    text-align: center;
-    background-color: #2f2a55;
-    color: white;
-    padding: 15px;
-}
+/* ==================================
+   REVIEWS PAGE
+================================== */
+
 .reviews {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-    padding: 30px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+    padding: 30px 0;
 }
 
 .review-card {
     background-color: white;
-    border: 1px solid #ddd;
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 4px 10px #ddd;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.06);
     text-align: center;
+    transition: 0.3s ease;
+}
+
+.review-card:hover {
+    transform: translateY(-4px);
 }
 
 .review-card img {
@@ -166,75 +285,72 @@ footer {
     height: 100px;
     object-fit: cover;
     border-radius: 50%;
+    border: 4px solid #e8e6f7;
 }
 
 .review-card h3 {
-    color: #333;
+    color: var(--secondary);
     margin-bottom: 10px;
 }
 
 .review-card p {
     color: #555;
-    line-height: 1.6;
+    line-height: 1.7;
 }
-.review-card img {
-    width: 80px;
-    height: 80px;
-    
-    
-    border-radius: 50%;
-}
-
 
 /* ==================================
-   NANI - SERVICE LIST PAGE
-   Chapter 7 - Django Database
+   SERVICE LIST PAGE
 ================================== */
 
 .services-page {
+    width: 94%;
+    max-width: 1400px;
+    margin: 0 auto;
     min-height: 75vh;
     padding: 55px 0;
-    background-color: #f7f7fb;
 }
 
 .services-page .page-title {
-    color: #5b4bc4;
-    font-size: 36px;
-    margin-bottom: 10px;
+    color: var(--primary);
+    font-size: 38px;
+    margin: 0 0 10px;
 }
 
 .services-intro {
     text-align: center;
-    color: #666;
-    margin-bottom: 40px;
+    color: var(--muted);
+    font-size: 17px;
+    margin-bottom: 35px;
 }
-
-/* Service Cards */
 
 .services-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 25px;
 }
 
+/* ==================================
+   SERVICE CARDS
+================================== */
+
 .service-card {
     background-color: white;
-    border: 1px solid #ddd;
-    border-radius: 12px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
     padding: 30px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-    transition: transform 0.3s ease,
-                box-shadow 0.3s ease;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+    transition: 0.3s ease;
+    overflow-wrap: anywhere;
 }
 
-.service-card:hover {
+.services-grid .service-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 8px 20px rgba(91, 75, 196, 0.15);
+    box-shadow: 0 12px 25px rgba(91,75,196,0.15);
 }
 
 .service-card h2 {
-    color: #5b4bc4;
-    font-size: 25px;
+    color: var(--primary);
+    font-size: 26px;
     margin-top: 0;
 }
 
@@ -243,30 +359,32 @@ footer {
     line-height: 1.8;
 }
 
-/* Service Details */
+/* ==================================
+   SERVICE DETAILS
+================================== */
 
 .service-details {
     margin-top: 25px;
     padding-top: 20px;
-    border-top: 1px solid #eee;
+    border-top: 1px solid var(--border);
 }
 
 .service-details h3 {
-    color: #2f2a55;
+    color: var(--secondary);
     font-size: 20px;
     margin-bottom: 15px;
 }
 
 .detail-card {
     background-color: #f0eefb;
-    border-left: 4px solid #5b4bc4;
+    border-left: 4px solid var(--primary);
     padding: 18px;
-    border-radius: 8px;
+    border-radius: 10px;
     margin-bottom: 15px;
 }
 
 .detail-card h4 {
-    color: #5b4bc4;
+    color: var(--primary);
     margin: 0 0 8px;
 }
 
@@ -276,20 +394,249 @@ footer {
     line-height: 1.7;
 }
 
-/* Empty Database Message */
-
 .empty-services {
     text-align: center;
-    background: white;
-    padding: 35px;
-    border-radius: 12px;
-    color: #666;
+    background-color: white;
+    padding: 40px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    color: var(--muted);
     grid-column: 1 / -1;
 }
 
-/* Responsive Design */
+/* ==================================
+   CRUD ACTIONS
+================================== */
+
+.service-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.service-actions a,
+.services-page > a,
+.service-card a,
+.service-card button[type="submit"] {
+    display: inline-block;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--primary);
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.service-card a:hover,
+.services-page > a:hover,
+.service-card button[type="submit"]:hover {
+    filter: brightness(0.9);
+    transform: translateY(-2px);
+}
+
+/* Create */
+
+.services-page > a[href*="add-service"] {
+    margin-bottom: 25px;
+    padding: 12px 22px;
+}
+
+/* Update */
+
+.service-card a[href*="/update/"] {
+    background-color: var(--warning);
+}
+
+/* Delete */
+
+.service-card a[href*="/delete/"] {
+    background-color: var(--danger);
+}
+
+/* Cancel and Back */
+
+.service-card a[href*="service-list"],
+.service-card form a {
+    background-color: #6b7280;
+}
+
+.service-card form a {
+    margin-top: 12px;
+    margin-left: 8px;
+}
+
+/* ==================================
+   DETAIL AND DELETE PAGES
+================================== */
+
+.services-page > .service-card {
+    max-width: 800px;
+    margin: 30px auto;
+}
+
+.services-page > .service-card > a {
+    margin-top: 15px;
+    margin-right: 8px;
+}
+
+.service-card:not(.add-service-form)
+form button[type="submit"] {
+    background-color: var(--danger);
+}
+
+/* ==================================
+   ADD AND UPDATE FORM
+================================== */
+
+.services-page > .add-service-form {
+    max-width: 650px;
+    margin: 30px auto;
+}
+
+.add-service-form label {
+    display: block;
+    font-weight: bold;
+    color: var(--secondary);
+    margin-bottom: 8px;
+}
+
+.add-service-form input,
+.add-service-form textarea,
+.add-service-form select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccc;
+    border-radius: 9px;
+    background-color: #fcfcff;
+    color: var(--text);
+    font: inherit;
+    transition: 0.2s ease;
+}
+
+.add-service-form textarea {
+    min-height: 160px;
+    resize: vertical;
+}
+
+.add-service-form input:focus,
+.add-service-form textarea:focus,
+.add-service-form select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(91,75,196,0.15);
+}
+
+.add-service-form .button {
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.add-service-form .errorlist {
+    color: #c62828;
+    background-color: #fff0f0;
+    border-radius: 8px;
+    padding: 12px 30px;
+}
+
+/* ==================================
+   ACCESSIBILITY
+================================== */
+
+a:focus-visible,
+button:focus-visible {
+    outline: 3px solid #aaa1ef;
+    outline-offset: 3px;
+}
+
+/* ==================================
+   FOOTER
+================================== */
+
+footer {
+    text-align: center;
+    background-color: var(--secondary);
+    color: white;
+    padding: 25px 15px;
+    margin-top: auto;
+}
+
+footer p {
+    margin: 0;
+}
+
+/* ==================================
+   TABLET RESPONSIVE DESIGN
+================================== */
+
+@media (max-width: 1024px) {
+
+    nav {
+        gap: 6px;
+    }
+
+    nav a {
+        font-size: 14px;
+        padding: 10px 13px;
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hero h2 {
+        font-size: 34px;
+    }
+}
+
+/* ==================================
+   MOBILE RESPONSIVE DESIGN
+================================== */
 
 @media (max-width: 768px) {
+
+    .container {
+        width: 92%;
+    }
+
+    .topbar h1 {
+        font-size: 28px;
+    }
+
+    nav {
+        gap: 6px;
+    }
+
+    nav a {
+        font-size: 13px;
+        padding: 9px 12px;
+    }
+
+    .hero {
+        flex-direction: column;
+        padding: 40px 0;
+        gap: 25px;
+    }
+
+    .hero > div {
+        width: 100%;
+    }
+
+    .hero h2 {
+        font-size: 30px;
+    }
+
+    .grid,
+    .reviews,
     .services-grid {
         grid-template-columns: 1fr;
     }
@@ -299,59 +646,563 @@ footer {
     }
 
     .services-page .page-title {
-        font-size: 28px;
+        font-size: 30px;
     }
 
     .service-card {
         padding: 22px;
     }
+
+    .section > h2,
+    .page-title {
+        font-size: 28px;
+    }
 }
 
 @media (max-width: 480px) {
+
+    nav a {
+        flex: 1 1 40%;
+        text-align: center;
+    }
+
     .services-page .page-title {
-        font-size: 24px;
+        font-size: 26px;
     }
 
     .service-card h2 {
-        font-size: 21px;
+        font-size: 22px;
+    }
+
+    .service-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .service-actions a {
+        text-align: center;
+    }
+
+    .service-card form button,
+    .service-card form a {
+        display: block;
+        width: 100%;
+        margin: 10px 0;
+        text-align: center;
     }
 }
 
-/* Add Service Form */
+/* ==================================
+   LOGIN AND REGISTER PAGES
+================================== */
 
-.add-service-form {
-    max-width: 600px;
+.auth-page {
+    min-height: 75vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 50px 20px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 480px;
+    background-color: white;
+    padding: 35px;
+    border: 1px solid #e3e1ed;
+    border-radius: 18px;
+    box-shadow: 0 10px 35px rgba(91,75,196,0.12);
+}
+
+.auth-card h1 {
+    color: #5b4bc4;
+    text-align: center;
+    font-size: 30px;
+    margin: 0 0 10px;
+}
+
+.auth-intro {
+    text-align: center;
+    color: #666;
+    margin-bottom: 30px;
+}
+
+.auth-card form {
+    display: flex;
+    flex-direction: column;
+}
+
+.auth-card label {
+    color: #2f2a55;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.auth-card input {
+    width: 100%;
+    padding: 13px 15px;
+    margin-bottom: 20px;
+    border: 1px solid #d8d5e5;
+    border-radius: 9px;
+    background-color: #fcfcff;
+    font: inherit;
+    transition: 0.2s ease;
+}
+
+.auth-card input:focus {
+    outline: none;
+    border-color: #5b4bc4;
+    box-shadow: 0 0 0 3px rgba(91,75,196,0.12);
+}
+
+.auth-card .button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 5px;
+    background-color: #5b4bc4;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.auth-card .button:hover {
+    background-color: #4939a8;
+}
+
+.auth-footer {
+    text-align: center;
+    color: #666;
+    font-size: 14px;
+    margin-top: 25px;
+}
+
+.auth-footer a {
+    color: #5b4bc4;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 22px;
+    }
+
+    .auth-card h1 {
+        font-size: 25px;
+    }
+
+    .auth-page {
+        padding: 25px 12px;
+    }
+}
+/* Final Website Layout */
+
+.site-tagline {
+    margin: -12px 0 0;
+    color: #e8e6f7;
+    font-size: 14px;
+    letter-spacing: 1px;
+    text-align: center;
+}
+
+main.container {
+    flex: 1;
     margin: 0 auto;
 }
 
-.add-service-form label {
-    display: block;
-    font-weight: bold;
-    color: #2f2a55;
-    margin-bottom: 6px;
+.site-header {
+    flex-shrink: 0;
 }
 
-.add-service-form input,
-.add-service-form textarea {
+footer {
+    flex-shrink: 0;
+}
+
+/* ==================================
+   CONTACT US FORM
+================================== */
+
+.contact-form {
+    max-width: 600px;
+}
+
+.auth-card textarea {
     width: 100%;
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
+    min-height: 160px;
+    padding: 13px 15px;
+    margin-bottom: 20px;
+    border: 1px solid #d8d5e5;
+    border-radius: 9px;
+    background-color: #fcfcff;
     font: inherit;
+    resize: vertical;
+    transition: 0.2s ease;
 }
 
-.add-service-form input:focus,
-.add-service-form textarea:focus {
-    outline: 2px solid #5b4bc4;
+.auth-card textarea:focus {
+    outline: none;
     border-color: #5b4bc4;
+    box-shadow: 0 0 0 3px rgba(91,75,196,0.12);
+}
+/* ==================================
+   HOME PAGE
+================================== */
+
+.home-cta {
+    background: #eeecfa;
+    border: 1px solid #dedaf5;
+    border-radius: 18px;
+    text-align: center;
+    padding: 40px 20px;
+    margin: 35px 0;
 }
 
-.add-service-form .button {
-    border: none;
-    cursor: pointer;
+.home-cta h2 {
+    color: #5b4bc4;
+    margin-bottom: 12px;
+}
+
+.home-cta p {
+    color: #666;
+    margin-bottom: 22px;
+}
+
+.home-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+/* ==================================
+   OUR NANNIES PAGE
+================================== */
+
+.nannies-intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 40px;
+    background: white;
+    padding: 35px;
+    margin: 35px 0;
+    border: 1px solid #e3e1ed;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px rgba(91,75,196,0.08);
+}
+
+.nannies-image img {
+    display: block;
+    width: 100%;
+    max-width: 500px;
+    height: auto;
+    margin: auto;
+    border-radius: 15px;
+}
+
+.nannies-description h1 {
+    color: #5b4bc4;
+    font-size: 32px;
+    margin-bottom: 20px;
+}
+
+.nannies-description p {
+    color: #666;
+    line-height: 1.8;
+    margin-bottom: 25px;
+}
+
+.nannies-summary {
+    text-align: center;
+    color: #666;
+    line-height: 1.8;
+    margin: 25px 0;
+}
+
+/* Pricing Table */
+
+.pricing-section {
+    background: white;
+    border: 1px solid #e3e1ed;
+    border-radius: 18px;
+    padding: 35px;
+    margin: 35px 0;
+    text-align: center;
+}
+
+.pricing-section h2 {
+    color: #5b4bc4;
+    margin-bottom: 12px;
+}
+
+.pricing-section p {
+    color: #666;
+}
+
+.pricing-table-wrapper {
+    overflow-x: auto;
+    margin: 25px 0;
+    border: 1px solid #e3e1ed;
+    border-radius: 12px;
+}
+
+.pricing-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.pricing-table th {
+    background: #5b4bc4;
+    color: white;
+    padding: 16px;
+}
+
+.pricing-table td {
+    padding: 18px;
+    border-bottom: 1px solid #e3e1ed;
+    color: #2f2a55;
+}
+
+.pricing-table tbody tr:nth-child(even) {
+    background: #f7f7fb;
+}
+
+.pricing-table tbody tr:hover {
+    background: #eeecfa;
+}
+
+.pricing-table td:last-child {
+    color: #5b4bc4;
+    font-weight: bold;
+}
+
+.pricing-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Responsive Design */
+
+@media (max-width: 768px) {
+
+    .nannies-intro {
+        grid-template-columns: 1fr;
+        padding: 20px;
+        text-align: center;
+        gap: 25px;
+    }
+
+    .nannies-description h1 {
+        font-size: 25px;
+    }
+
+    .pricing-section {
+        padding: 20px;
+    }
+
+    .pricing-table th,
+    .pricing-table td {
+        padding: 12px;
+    }
+}
+
+/* ==================================
+   CUSTOMER REVIEWS PAGE
+================================== */
+
+.reviews-page {
+    padding: 40px 0;
+}
+
+.reviews-heading {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.reviews-heading h1 {
+    color: #5b4bc4;
+    font-size: 36px;
+    margin-bottom: 12px;
+}
+
+.reviews-heading p {
+    color: #666;
     font-size: 16px;
 }
 
-.add-service-form .errorlist {
-    color: #c62828;
+.reviews-page .reviews {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.reviews-page .review-card {
+    background: white;
+    border: 1px solid #e3e1ed;
+    border-radius: 18px;
+    padding: 30px 25px;
+    text-align: center;
+    box-shadow: 0 8px 25px rgba(91,75,196,0.08);
+    transition: transform 0.3s ease,
+                box-shadow 0.3s ease;
+}
+
+.reviews-page .review-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(91,75,196,0.15);
+}
+
+.reviews-page .review-card img {
+    width: 110px;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 4px solid #eeecfa;
+    margin-bottom: 15px;
+}
+
+.reviews-page .review-card h3 {
+    color: #2f2a55;
+    font-size: 21px;
+    margin-bottom: 10px;
+}
+
+.reviews-page .review-stars {
+    color: #eab308;
+    font-size: 24px;
+    letter-spacing: 3px;
+    margin-bottom: 15px;
+}
+
+.reviews-page .review-text {
+    color: #666;
+    line-height: 1.8;
+    font-size: 15px;
+}
+
+/* Responsive Reviews */
+
+@media (max-width: 900px) {
+
+    .reviews-page .reviews {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+
+    .reviews-page .reviews {
+        grid-template-columns: 1fr;
+    }
+
+    .reviews-heading h1 {
+        font-size: 28px;
+    }
+
+    .reviews-page .review-card {
+        padding: 25px 20px;
+    }
+}
+/* Authentication Errors */
+
+.auth-error {
+    background: #fff1f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    border-radius: 9px;
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.auth-error ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+/* ==================================
+   USER NAVIGATION
+================================== */
+
+.nav-user {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 10px 15px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 8px;
+}
+
+.logout-form {
+    display: inline-flex;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    width: auto;
+}
+
+.logout-button {
+    background: #dc2626;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.logout-button:hover {
+    background: #b91c1c;
+}
+
+nav a.active {
+    background: rgba(255,255,255,0.22);
+    color: white;
+    border-radius: 8px;
+}
+/* User Services */
+
+.service-owner {
+    color: #5b4bc4;
+    background: #eeecfa;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    margin: 15px 0;
+}
+
+.services-page > .button {
+    display: inline-block;
+    margin-bottom: 25px;
+}
+
+.empty-services {
+    grid-column: 1 / -1;
+    background: white;
+    border: 1px solid #e3e1ed;
+    border-radius: 18px;
+    padding: 45px 20px;
+    text-align: center;
+}
+
+.empty-services h2 {
+    color: #5b4bc4;
+    margin-bottom: 15px;
+}
+
+.empty-services p {
+    color: #666;
+    margin-bottom: 25px;
 }
