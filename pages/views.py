@@ -1,5 +1,6 @@
 
 from django.shortcuts import render, redirect, get_object_or_404
+from django.db import transaction
 
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
@@ -91,7 +92,8 @@ def register_page(request):
 
         if form.is_valid():
 
-            user = form.save()
+            with transaction.atomic():
+                user = form.save()
 
             login(request, user)
 

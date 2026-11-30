@@ -41,6 +41,14 @@ Register | Nannies
 
             {% endif %}
 
+            <label for="{{ form.role.id_for_label }}">Account Type</label>
+
+            {{ form.role }}
+
+            <p id="account-type-help" class="auth-intro">
+                Choose Customer to use Nannies or Nanny to register as a childcare provider.
+            </p>
+
             <label for="id_username">Username</label>
 
             <input type="text"

@@ -739,7 +739,8 @@ footer p {
     margin-bottom: 7px;
 }
 
-.auth-card input {
+.auth-card input,
+.auth-card select {
     width: 100%;
     padding: 13px 15px;
     margin-bottom: 20px;
@@ -750,7 +751,8 @@ footer p {
     transition: 0.2s ease;
 }
 
-.auth-card input:focus {
+.auth-card input:focus,
+.auth-card select:focus {
     outline: none;
     border-color: #5b4bc4;
     box-shadow: 0 0 0 3px rgba(91,75,196,0.12);

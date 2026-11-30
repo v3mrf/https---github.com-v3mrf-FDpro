@@ -38,8 +38,12 @@
     {% if user.is_authenticated %}
 
         <span class="nav-user">
-            Welcome, {{ user.username }}
+            Welcome, {{ user.username }} · {{ user.profile.account_type_label }}
         </span>
+
+        {% if user.is_staff %}
+            <a href="{% url 'admin:index' %}">Admin Dashboard</a>
+        {% endif %}
 
         <form method="POST"
               action="{% url 'logout' %}"

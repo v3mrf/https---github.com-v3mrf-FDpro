@@ -4,11 +4,13 @@ from django import forms
 from django.contrib.auth import SESSION_KEY, get_user_model
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.staticfiles import finders
-from django.test import Client, TestCase, override_settings
+from django.test import Client, TestCase, TransactionTestCase, override_settings
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
 from django.urls import reverse
 
 from .forms import RegisterForm, ServiceForm
-from .models import ContactMessage, Service, ServiceDetail
+from .models import ContactMessage, Service, ServiceDetail, UserProfile
 
 User = get_user_model()
 
@@ -23,6 +25,7 @@ class AuthenticationTests(TestCase):
         return {
             'username': username,
             'email': username + '@example.com',
+            'role': UserProfile.Role.CUSTOMER,
             'first_name': 'New',
             'last_name': 'User',
             'password1': self.password,
@@ -299,6 +302,7 @@ class TwoUserWorkflowTests(TestCase):
             password = secrets.token_urlsafe(24)
             response = client.post(reverse('register'), {
                 'username': username, 'email': username + '@example.com',
+                'role': UserProfile.Role.CUSTOMER,
                 'password1': password, 'password2': password,
             })
             self.assertRedirects(response, reverse('service_list'))
@@ -355,3 +359,201 @@ class ExistingWebsiteTests(TestCase):
         for name in ('db.sqlite3', '.django-secret-key', 'nannins/settings.py', '.local-backups/before-crud-inventory.json'):
             with self.subTest(name=name):
                 self.assertIsNone(finders.find(name))
+
+
+@override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
+class AccountRoleTests(TestCase):
+    def registration_data(self, role=UserProfile.Role.CUSTOMER, username='role-user'):
+        password = secrets.token_urlsafe(24)
+        return {
+            'username': username, 'email': username + '@example.com',
+            'role': role, 'password1': password, 'password2': password,
+        }
+
+    def test_public_registration_offers_only_customer_and_nanny(self):
+        response = self.client.get(reverse('register'))
+        self.assertContains(response, 'name="role"')
+        self.assertEqual(list(response.context['form'].fields['role'].choices), list(UserProfile.Role.choices))
+        self.assertContains(response, 'value="customer"')
+        self.assertContains(response, 'value="nanny"')
+        self.assertNotContains(response, 'value="admin"')
+
+    def test_customer_and_nanny_registration_store_the_selected_role(self):
+        for role, label in UserProfile.Role.choices:
+            with self.subTest(role=role):
+                client = Client()
+                response = client.post(reverse('register'), self.registration_data(role, 'new-' + role))
+                self.assertRedirects(response, reverse('service_list'))
+                user = User.objects.get(username='new-' + role)
+                self.assertEqual(user.profile.role, role)
+                self.assertEqual(user.profile.account_type_label, label)
+                self.assertFalse(user.is_staff)
+                self.assertFalse(user.is_superuser)
+                self.assertContains(client.get(reverse('home')), label)
+
+    def test_public_registration_rejects_admin_or_unknown_role(self):
+        for role in ('admin', 'superuser', 'invalid', ''):
+            with self.subTest(role=role):
+                response = self.client.post(reverse('register'), self.registration_data(role))
+                self.assertEqual(response.status_code, 200)
+                self.assertIn('role', response.context['form'].errors)
+                self.assertFalse(User.objects.filter(username='role-user').exists())
+
+    def test_public_registration_ignores_forged_privilege_fields(self):
+        data = self.registration_data(UserProfile.Role.NANNY)
+        data.update({'is_staff': 'on', 'is_superuser': 'on', 'user_permissions': '1', 'groups': '1'})
+        response = self.client.post(reverse('register'), data)
+        self.assertRedirects(response, reverse('service_list'))
+        user = User.objects.get(username='role-user')
+        self.assertFalse(user.is_staff)
+        self.assertFalse(user.is_superuser)
+        self.assertFalse(user.user_permissions.exists())
+        self.assertFalse(user.groups.exists())
+        self.assertEqual(user.profile.role, UserProfile.Role.NANNY)
+
+    def test_profile_created_for_users_created_outside_registration(self):
+        user = User.objects.create_user('created-directly')
+        self.assertEqual(user.profile.role, UserProfile.Role.CUSTOMER)
+        user.first_name = 'Changed'
+        user.save()
+        self.assertEqual(UserProfile.objects.filter(user=user).count(), 1)
+
+    def test_form_deferred_save_keeps_selected_role(self):
+        form = RegisterForm(self.registration_data(UserProfile.Role.NANNY))
+        self.assertTrue(form.is_valid(), form.errors)
+        user = form.save(commit=False)
+        self.assertIsNone(user.pk)
+        self.assertFalse(User.objects.filter(username='role-user').exists())
+        user.save()
+        form.save_m2m()
+        user.refresh_from_db()
+        self.assertEqual(user.profile.role, UserProfile.Role.NANNY)
+
+    def test_admin_role_follows_django_permissions(self):
+        user = User.objects.create_user('staff-user', is_staff=True)
+        self.assertEqual(user.profile.account_type_label, 'Admin')
+        self.client.force_login(user)
+        self.assertContains(self.client.get(reverse('home')), 'Admin Dashboard')
+        self.assertEqual(self.client.get(reverse('admin:index')).status_code, 200)
+        user.is_staff = False
+        user.save()
+        user.refresh_from_db()
+        self.assertEqual(user.profile.account_type_label, 'Customer')
+        self.assertNotContains(self.client.get(reverse('home')), 'Admin Dashboard')
+
+    def test_customer_and_nanny_cannot_access_admin_pages(self):
+        for role in UserProfile.Role.values:
+            user = User.objects.create_user('denied-' + role)
+            user.profile.role = role
+            user.profile.save()
+            self.client.force_login(user)
+            for name in ('admin:index', 'admin:auth_user_changelist'):
+                with self.subTest(role=role, name=name):
+                    response = self.client.get(reverse(name))
+                    self.assertEqual(response.status_code, 302)
+                    self.assertTrue(response.url.startswith(reverse('admin:login')))
+            self.assertNotContains(self.client.get(reverse('home')), 'Admin Dashboard')
+
+    def test_both_roles_login_using_existing_login_page(self):
+        for role in UserProfile.Role.values:
+            data = self.registration_data(role, 'login-' + role)
+            self.assertRedirects(self.client.post(reverse('register'), data), reverse('service_list'))
+            self.client.post(reverse('logout'))
+            response = self.client.post(reverse('login'), {'username': data['username'], 'password': data['password1']})
+            self.assertRedirects(response, reverse('service_list'))
+            self.assertContains(self.client.get(reverse('home')), UserProfile.Role(role).label)
+            self.client.post(reverse('logout'))
+
+    def test_nanny_and_customer_services_stay_private(self):
+        clients, records = [], []
+        for role in UserProfile.Role.values:
+            client = Client()
+            self.assertRedirects(client.post(reverse('register'), self.registration_data(role, 'private-' + role)), reverse('service_list'))
+            self.assertRedirects(client.post(reverse('add_service'), {'name': role + ' service', 'description': role + ' description'}), reverse('service_list'))
+            records.append(Service.objects.get(user__username='private-' + role))
+            clients.append(client)
+        for index, client in enumerate(clients):
+            own, other = records[index], records[1 - index]
+            self.assertContains(client.get(reverse('service_list')), own.name)
+            self.assertNotContains(client.get(reverse('service_list')), other.name)
+            for route in ('service_detail', 'service_update', 'service_delete'):
+                for method in ('get', 'post'):
+                    with self.subTest(role=own.user.profile.role, route=route, method=method):
+                        self.assertEqual(getattr(client, method)(reverse(route, args=[other.pk]), {'name': 'Forbidden', 'description': 'Forbidden'}).status_code, 404)
+        self.assertEqual(Service.objects.count(), 2)
+
+    def test_superuser_can_manage_accounts_and_profile_types(self):
+        admin = User.objects.create_superuser('role-admin', 'admin@example.com', secrets.token_urlsafe(24))
+        target = User.objects.create_user('managed-user')
+        self.client.force_login(admin)
+        self.assertContains(self.client.get(reverse('admin:auth_user_changelist')), 'managed-user')
+        url = reverse('admin:auth_user_change', args=[target.pk])
+        self.assertContains(self.client.get(url), 'name="profile-0-role"')
+        response = self.client.post(url, {
+            'username': target.username, 'is_active': 'on',
+            'date_joined_0': target.date_joined.strftime('%Y-%m-%d'),
+            'date_joined_1': target.date_joined.strftime('%H:%M:%S'),
+            'profile-TOTAL_FORMS': '1', 'profile-INITIAL_FORMS': '1',
+            'profile-MIN_NUM_FORMS': '1', 'profile-MAX_NUM_FORMS': '1',
+            'profile-0-id': target.profile.pk, 'profile-0-user': target.pk,
+            'profile-0-role': UserProfile.Role.NANNY, '_save': 'Save',
+        })
+        self.assertEqual(response.status_code, 302)
+        target.refresh_from_db()
+        self.assertEqual(target.profile.role, UserProfile.Role.NANNY)
+        self.assertFalse(target.is_staff)
+        self.assertFalse(target.is_superuser)
+
+    def test_admin_user_creation_does_not_duplicate_profile(self):
+        admin = User.objects.create_superuser('creating-admin', 'admin@example.com', secrets.token_urlsafe(24))
+        self.client.force_login(admin)
+        password = secrets.token_urlsafe(24)
+        response = self.client.post(reverse('admin:auth_user_add'), {
+            'username': 'admin-created-user', 'password1': password,
+            'password2': password, 'usable_password': 'true', '_save': 'Save',
+        })
+        self.assertEqual(response.status_code, 302)
+        user = User.objects.get(username='admin-created-user')
+        self.assertEqual(UserProfile.objects.filter(user=user).count(), 1)
+        self.assertEqual(user.profile.role, UserProfile.Role.CUSTOMER)
+
+    def test_inactive_nanny_cannot_login(self):
+        password = secrets.token_urlsafe(24)
+        user = User.objects.create_user('inactive-nanny', password=password, is_active=False)
+        user.profile.role = UserProfile.Role.NANNY
+        user.profile.save()
+        response = self.client.post(reverse('login'), {'username': user.username, 'password': password})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context['form'].errors)
+        self.assertNotIn(SESSION_KEY, self.client.session)
+
+
+class ExistingAccountRoleMigrationTests(TransactionTestCase):
+    def test_existing_accounts_and_records_survive_role_migration(self):
+        before = [('pages', '0004_contactmessage')]
+        after = [('pages', '0006_existing_account_profiles')]
+        executor = MigrationExecutor(connection)
+        executor.migrate(before)
+        try:
+            old_apps = executor.loader.project_state(before).apps
+            OldUser = old_apps.get_model('auth', 'User')
+            OldService = old_apps.get_model('pages', 'Service')
+            OldDetail = old_apps.get_model('pages', 'ServiceDetail')
+            customer = OldUser.objects.create(username='legacy-customer', password='!')
+            admin = OldUser.objects.create(username='legacy-admin', password='!', is_staff=True, is_superuser=True)
+            service = OldService.objects.create(user_id=customer.pk, name='Legacy service', description='Preserved description')
+            detail = OldDetail.objects.create(service_id=service.pk, title='Legacy detail', description='Preserved detail')
+            executor = MigrationExecutor(connection)
+            executor.migrate(after)
+            new_apps = executor.loader.project_state(after).apps
+            Profile = new_apps.get_model('pages', 'UserProfile')
+            NewUser = new_apps.get_model('auth', 'User')
+            self.assertEqual(Profile.objects.get(user_id=customer.pk).role, 'customer')
+            self.assertEqual(Profile.objects.get(user_id=admin.pk).role, 'customer')
+            self.assertTrue(NewUser.objects.get(pk=admin.pk).is_superuser)
+            self.assertTrue(NewUser.objects.get(pk=admin.pk).is_staff)
+            self.assertEqual(NewUser.objects.get(pk=customer.pk).password, '!')
+            self.assertEqual(new_apps.get_model('pages', 'Service').objects.get(pk=service.pk).description, 'Preserved description')
+            self.assertTrue(new_apps.get_model('pages', 'ServiceDetail').objects.filter(pk=detail.pk).exists())
+        finally:
+            MigrationExecutor(connection).migrate(after)
