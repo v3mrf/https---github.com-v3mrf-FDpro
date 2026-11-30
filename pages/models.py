@@ -1,4 +1,6 @@
 
+from uuid import uuid4
+
 from django.db import models
 from django.conf import settings
 
@@ -40,6 +42,13 @@ class ContactMessage(models.Model):
     def __str__(self):
         return self.name
 
+def profile_photo_path(instance, filename):
+    extension = filename.rsplit('.', 1)[-1].lower()
+    if extension not in ('jpg', 'jpeg', 'png', 'webp'):
+        extension = 'jpg'
+    return f'avatars/{uuid4().hex}.{extension}'
+
+
 class UserProfile(models.Model):
     class Role(models.TextChoices):
         CUSTOMER = 'customer', 'Customer'
@@ -51,6 +60,7 @@ class UserProfile(models.Model):
         related_name='profile',
     )
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.CUSTOMER)
+    avatar = models.ImageField(upload_to=profile_photo_path, blank=True)
 
     @property
     def account_type_label(self):

@@ -131,6 +131,10 @@ STATIC_URL = 'static/'
 # AppDirectoriesFinder serves pages/static without exposing project files.
 STATICFILES_DIRS = []
 
+# Uploaded profile photos stay outside version control.
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration

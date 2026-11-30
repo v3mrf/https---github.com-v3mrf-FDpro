@@ -1208,3 +1208,22 @@ nav a.active {
     color: #666;
     margin-bottom: 25px;
 }
+
+/* Account photos and the in-site administrator dashboard */
+nav a.nav-profile { display: inline-flex; align-items: center; gap: 9px; }
+.nav-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.avatar-placeholder { display: inline-flex; align-items: center; justify-content: center; background: #eeecfa; color: var(--primary); font-weight: bold; }
+.profile-photo-preview { text-align: center; margin: 20px 0; }
+.profile-avatar { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; font-size: 48px; }
+.profile-success { padding: 12px; border-radius: 9px; background: #eeecfa; color: var(--primary-dark); }
+.profile-card input[type="checkbox"] { width: auto; margin: 0 6px; }
+.profile-card .helptext { color: var(--muted); font-size: 14px; }
+.profile-card .errorlist { color: var(--danger); }
+.admin-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.admin-summary h2, .admin-summary p { margin: 0; }
+.dashboard-section { margin-top: 24px; }
+.dashboard-table-wrap { overflow-x: auto; }
+.dashboard-table { width: 100%; border-collapse: collapse; text-align: left; }
+.dashboard-table th, .dashboard-table td { padding: 12px; border-bottom: 1px solid var(--border); }
+.dashboard-table th { color: var(--secondary); }
+@media (max-width: 640px) { .admin-summary { grid-template-columns: 1fr; } }

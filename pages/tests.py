@@ -1,4 +1,10 @@
 import secrets
+from io import BytesIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from PIL import Image
+from django.core.files.uploadedfile import SimpleUploadedFile
 
 from django import forms
 from django.contrib.auth import SESSION_KEY, get_user_model
@@ -531,7 +537,7 @@ class AccountRoleTests(TestCase):
 class ExistingAccountRoleMigrationTests(TransactionTestCase):
     def test_existing_accounts_and_records_survive_role_migration(self):
         before = [('pages', '0004_contactmessage')]
-        after = [('pages', '0006_existing_account_profiles')]
+        after = [('pages', '0007_userprofile_avatar')]
         executor = MigrationExecutor(connection)
         executor.migrate(before)
         try:
@@ -557,3 +563,206 @@ class ExistingAccountRoleMigrationTests(TransactionTestCase):
             self.assertTrue(new_apps.get_model('pages', 'ServiceDetail').objects.filter(pk=detail.pk).exists())
         finally:
             MigrationExecutor(connection).migrate(after)
+
+
+@override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
+class ProfilePhotoTests(TestCase):
+    def setUp(self):
+        self.media = TemporaryDirectory()
+        self.addCleanup(self.media.cleanup)
+        self.enterContext(override_settings(MEDIA_ROOT=self.media.name))
+        self.user = User.objects.create_user('photo-user', password=secrets.token_urlsafe(24))
+        self.other = User.objects.create_user('other-photo-user')
+        self.client.force_login(self.user)
+
+    def photo(self, filename='photo.png', size=(40, 60), image_format='PNG', extra=b''):
+        output = BytesIO()
+        Image.new('RGB', size, '#5b4bc4').save(output, format=image_format)
+        return SimpleUploadedFile(filename, output.getvalue() + extra, content_type='image/' + image_format.lower())
+
+    def upload(self):
+        response = self.client.post(reverse('profile'), {'avatar': self.photo()})
+        self.assertRedirects(response, reverse('profile'))
+        self.user.profile.refresh_from_db()
+        return self.user.profile.avatar
+
+    def test_profile_requires_login(self):
+        self.client.logout()
+        for method in ('get', 'post'):
+            response = getattr(self.client, method)(reverse('profile'))
+            self.assertRedirects(response, reverse('login') + '?next=' + reverse('profile'), fetch_redirect_response=False)
+
+    def test_profile_page_offers_multipart_photo_form(self):
+        response = self.client.get(reverse('profile'))
+        self.assertContains(response, 'enctype="multipart/form-data"')
+        self.assertContains(response, 'name="avatar"')
+        self.assertContains(response, self.user.username)
+        self.assertContains(response, 'Customer')
+        self.assertContains(response, 'Save Photo')
+
+    def test_uploaded_image_is_resized_and_reencoded(self):
+        payload = b'<script>untrusted upload trailer</script>'
+        response = self.client.post(reverse('profile'), {'avatar': self.photo(size=(600, 900), extra=payload)})
+        self.assertRedirects(response, reverse('profile'))
+        self.user.profile.refresh_from_db()
+        avatar = self.user.profile.avatar
+        self.assertTrue(avatar.name.startswith('avatars/'))
+        self.assertTrue(avatar.name.endswith('.jpg'))
+        with avatar.open('rb') as handle:
+            stored = handle.read()
+        self.assertNotIn(payload, stored)
+        with Image.open(BytesIO(stored)) as image:
+            self.assertEqual(image.format, 'JPEG')
+            self.assertEqual(image.mode, 'RGB')
+            self.assertLessEqual(max(image.size), 512)
+        self.assertContains(self.client.get(reverse('home')), avatar.url)
+        self.assertContains(self.client.get(reverse('profile')), avatar.url)
+
+    def test_replace_photo_deletes_previous_file_after_commit(self):
+        first = self.upload()
+        first_name = first.name
+        storage = first.storage
+        with self.captureOnCommitCallbacks(execute=True):
+            second = self.upload()
+        self.assertNotEqual(first_name, second.name)
+        self.assertFalse(storage.exists(first_name))
+        self.assertTrue(storage.exists(second.name))
+
+    def test_user_can_remove_photo(self):
+        first = self.upload()
+        old_name, storage = first.name, first.storage
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(reverse('profile'), {'avatar-clear': 'on'})
+        self.assertRedirects(response, reverse('profile'))
+        self.user.profile.refresh_from_db()
+        self.assertFalse(self.user.profile.avatar)
+        self.assertFalse(storage.exists(old_name))
+
+    def test_saving_without_upload_keeps_current_photo(self):
+        first = self.upload()
+        response = self.client.post(reverse('profile'), {})
+        self.assertRedirects(response, reverse('profile'))
+        self.user.profile.refresh_from_db()
+        self.assertEqual(self.user.profile.avatar.name, first.name)
+        self.assertTrue(first.storage.exists(first.name))
+
+    def test_invalid_file_preserves_current_photo(self):
+        first = self.upload()
+        response = self.client.post(reverse('profile'), {
+            'avatar': SimpleUploadedFile('fake.jpg', b'not an image', content_type='image/jpeg'),
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('avatar', response.context['form'].errors)
+        self.user.profile.refresh_from_db()
+        self.assertEqual(self.user.profile.avatar.name, first.name)
+        self.assertTrue(first.storage.exists(first.name))
+
+    def test_oversized_image_is_rejected(self):
+        response = self.client.post(reverse('profile'), {'avatar': self.photo(extra=b'x' * (5 * 1024 * 1024))})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('avatar', response.context['form'].errors)
+        self.assertFalse(list(Path(self.media.name).rglob('*.jpg')))
+
+    def test_unsupported_image_format_is_rejected(self):
+        response = self.client.post(reverse('profile'), {'avatar': self.photo(filename='image.gif', image_format='GIF')})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('avatar', response.context['form'].errors)
+
+    def test_excessive_dimensions_are_rejected(self):
+        response = self.client.post(reverse('profile'), {'avatar': self.photo(size=(4097, 1))})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('avatar', response.context['form'].errors)
+
+    def test_upload_cannot_target_another_account_or_change_privileges(self):
+        response = self.client.post(reverse('profile'), {
+            'avatar': self.photo(), 'user': self.other.pk, 'user_id': self.other.pk,
+            'role': 'admin', 'is_staff': 'on', 'is_superuser': 'on',
+        })
+        self.assertRedirects(response, reverse('profile'))
+        self.user.refresh_from_db()
+        self.other.refresh_from_db()
+        self.assertTrue(self.user.profile.avatar)
+        self.assertFalse(self.other.profile.avatar)
+        self.assertFalse(self.user.is_staff)
+        self.assertFalse(self.user.is_superuser)
+        self.assertEqual(self.user.profile.role, UserProfile.Role.CUSTOMER)
+
+    def test_photo_upload_requires_csrf(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
+        self.assertEqual(client.post(reverse('profile'), {'avatar': self.photo()}).status_code, 403)
+        self.user.profile.refresh_from_db()
+        self.assertFalse(self.user.profile.avatar)
+
+    def test_every_account_type_can_manage_its_photo(self):
+        for kind in ('customer', 'nanny', 'admin'):
+            with self.subTest(kind=kind):
+                user = User.objects.create_user('photo-' + kind, is_staff=(kind == 'admin'), is_superuser=(kind == 'admin'))
+                if kind == 'nanny':
+                    user.profile.role = UserProfile.Role.NANNY
+                    user.profile.save()
+                client = Client()
+                client.force_login(user)
+                self.assertRedirects(client.post(reverse('profile'), {'avatar': self.photo()}), reverse('profile'))
+                user.profile.refresh_from_db()
+                self.assertTrue(user.profile.avatar)
+
+    def test_storage_uses_random_names_instead_of_uploaded_path(self):
+        response = self.client.post(reverse('profile'), {'avatar': self.photo(filename='../../untrusted.png')})
+        self.assertRedirects(response, reverse('profile'))
+        self.user.profile.refresh_from_db()
+        self.assertRegex(self.user.profile.avatar.name, r'^avatars/[a-f0-9]{32}\.jpg$')
+
+
+@override_settings(PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
+class InSiteAdministratorTests(TestCase):
+    def setUp(self):
+        self.customer = User.objects.create_user('dashboard-customer')
+        self.nanny = User.objects.create_user('dashboard-nanny')
+        self.nanny.profile.role = UserProfile.Role.NANNY
+        self.nanny.profile.save()
+        self.admin = User.objects.create_superuser('dashboard-admin', 'admin@example.com', secrets.token_urlsafe(24))
+        self.service = Service.objects.create(user=self.nanny, name='Nanny private service', description='Admin overview')
+
+    def test_dashboard_requires_login(self):
+        response = self.client.get(reverse('admin_dashboard'))
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith(reverse('login')))
+
+    def test_customer_and_nanny_cannot_access_dashboard(self):
+        for user in (self.customer, self.nanny):
+            with self.subTest(user=user.username):
+                self.client.force_login(user)
+                self.assertEqual(self.client.get(reverse('admin_dashboard')).status_code, 302)
+
+    def test_staff_without_model_permissions_cannot_read_dashboard(self):
+        user = User.objects.create_user('restricted-staff', is_staff=True)
+        self.client.force_login(user)
+        self.assertEqual(self.client.get(reverse('admin_dashboard')).status_code, 403)
+
+    def test_administrator_sees_accounts_services_and_management_links(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse('admin_dashboard'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'admin_dashboard.html')
+        self.assertContains(response, 'Nannies')
+        self.assertContains(response, self.customer.username)
+        self.assertContains(response, self.nanny.username)
+        self.assertContains(response, self.service.name)
+        self.assertEqual(response.context['account_count'], 3)
+        self.assertEqual(response.context['nanny_count'], 1)
+        self.assertEqual(response.context['service_count'], 1)
+        self.assertContains(response, reverse('admin:auth_user_change', args=[self.customer.pk]))
+        self.assertContains(response, reverse('admin:pages_service_change', args=[self.service.pk]))
+        self.assertContains(self.client.get(reverse('home')), 'href="' + reverse('admin_dashboard') + '"')
+
+    def test_normal_service_pages_keep_ownership_checks_for_admin(self):
+        self.client.force_login(self.admin)
+        self.assertNotContains(self.client.get(reverse('service_list')), self.service.name)
+        for name in ('service_detail', 'service_update', 'service_delete'):
+            self.assertEqual(self.client.get(reverse(name, args=[self.service.pk])).status_code, 404)
+
+    def test_registering_a_particular_username_does_not_grant_admin(self):
+        user = User.objects.create_user('v3mrf')
+        self.assertFalse(user.is_staff)
+        self.assertFalse(user.is_superuser)

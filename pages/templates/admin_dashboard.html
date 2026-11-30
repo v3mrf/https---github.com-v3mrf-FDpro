@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard | Nannies{% endblock %}
+
+{% block content %}
+<section class="services-page">
+    <h1 class="page-title">Admin Dashboard</h1>
+    <p class="services-intro">Welcome, {{ user.username }}. Manage Nannies accounts and services.</p>
+    <div class="admin-summary">
+        <div class="service-card"><h2>{{ account_count }}</h2><p>Accounts</p></div>
+        <div class="service-card"><h2>{{ nanny_count }}</h2><p>Registered Nannies</p></div>
+        <div class="service-card"><h2>{{ service_count }}</h2><p>Services</p></div>
+    </div>
+    <div class="service-card dashboard-section">
+        <h2>Accounts</h2>
+        <div class="dashboard-table-wrap">
+            <table class="dashboard-table">
+                <thead><tr><th>Username</th><th>Account Type</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for account in accounts %}
+                    <tr>
+                        <td>{{ account.username }}</td>
+                        <td>{{ account.profile.account_type_label }}</td>
+                        <td>{{ account.is_active|yesno:'Active,Inactive' }}</td>
+                        <td>{% if perms.auth.change_user %}<a href="{% url 'admin:auth_user_change' account.pk %}">Manage Account</a>{% endif %}</td>
+                    </tr>
+                {% empty %}<tr><td colspan="4">No accounts yet.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="service-card dashboard-section">
+        <h2>All Services</h2>
+        <div class="dashboard-table-wrap">
+            <table class="dashboard-table">
+                <thead><tr><th>Service</th><th>Owner</th><th>Description</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for service in all_services %}
+                    <tr>
+                        <td>{{ service.name }}</td><td>{{ service.user.username|default:'Unassigned' }}</td>
+                        <td>{{ service.description|truncatechars:120 }}</td>
+                        <td>{% if perms.pages.change_service %}<a href="{% url 'admin:pages_service_change' service.pk %}">Manage Service</a>{% endif %}</td>
+                    </tr>
+                {% empty %}<tr><td colspan="4">No services yet.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <a href="{% url 'admin:index' %}" class="button">Open Administration</a>
+</section>
+{% endblock %}
