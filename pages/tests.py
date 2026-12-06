@@ -766,3 +766,53 @@ class InSiteAdministratorTests(TestCase):
         user = User.objects.create_user('v3mrf')
         self.assertFalse(user.is_staff)
         self.assertFalse(user.is_superuser)
+
+
+class SmartServiceValueTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = User.objects.create_user('smart-admin', is_staff=True)
+        cls.other = User.objects.create_user('smart-other')
+        Service.objects.bulk_create([
+            Service(user=cls.other, name=f'Other service {i}', description='Other user data')
+            for i in range(7)
+        ])
+
+    def test_admin_count_messages_and_colors_use_only_own_services(self):
+        self.client.force_login(self.admin)
+        cases = [
+            (0, 'No services added yet.', 'red'),
+            (1, 'Add more services.', 'orange'),
+            (4, 'Add more services.', 'orange'),
+            (5, 'Great! You have enough services.', 'green'),
+            (7, 'Great! You have enough services.', 'green'),
+        ]
+        for count, message, color in cases:
+            with self.subTest(count=count):
+                Service.objects.filter(user=self.admin).delete()
+                Service.objects.bulk_create([
+                    Service(user=self.admin, name=f'My service {i}', description='My data')
+                    for i in range(count)
+                ])
+                response = self.client.get(reverse('service_list'))
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.context['smart_value'], count)
+                self.assertEqual(response.context['message'], message)
+                self.assertEqual(response.context['message_color'], color)
+                self.assertContains(response, 'My Total Services')
+                self.assertContains(response, message)
+                self.assertContains(response, f'smart-message-{color}')
+                self.assertNotContains(response, 'Other service 0')
+
+    def test_customer_and_nanny_do_not_receive_smart_card_or_values(self):
+        self.client.force_login(self.other)
+        for role in UserProfile.Role.values:
+            with self.subTest(role=role):
+                self.other.profile.role = role
+                self.other.profile.save(update_fields=['role'])
+                response = self.client.get(reverse('service_list'))
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, 'Other service 0')
+                self.assertNotContains(response, 'My Total Services')
+                for key in ('smart_value', 'message', 'message_color'):
+                    self.assertNotIn(key, response.context)

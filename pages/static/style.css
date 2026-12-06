@@ -1256,3 +1256,10 @@ nav a.nav-profile { display: inline-flex; align-items: center; gap: 9px; }
 .dashboard-table .button, .moderation-row .button { padding: 8px 14px; font-size: 14px; }
 @media (max-width: 1000px) { .nanny-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .nanny-detail { grid-template-columns: 240px 1fr; } }
 @media (max-width: 640px) { .nanny-grid, .nanny-detail { grid-template-columns: 1fr; } .nanny-detail-photo { max-width: 320px; margin: auto; } .nanny-portrait { height: 300px; } }
+
+/* My Total Services */
+.smart-card { margin-bottom: 25px; max-width: 420px; }
+.smart-card .smart-value { margin: 10px 0; font-size: 36px; font-weight: bold; color: var(--primary); }
+.smart-card .smart-message-red { color: #b91c1c; }
+.smart-card .smart-message-orange { color: #b45309; }
+.smart-card .smart-message-green { color: #15803d; }

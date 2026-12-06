@@ -129,9 +129,26 @@ def service_list(request):
         user=request.user
     )
 
-    return render(request, 'service_list.html', {
-        'services': services
-    })
+    context = {'services': services}
+
+    if request.user.is_staff:
+        smart_value = services.count()
+        if smart_value == 0:
+            message = 'No services added yet.'
+            message_color = 'red'
+        elif smart_value < 5:
+            message = 'Add more services.'
+            message_color = 'orange'
+        else:
+            message = 'Great! You have enough services.'
+            message_color = 'green'
+        context.update({
+            'smart_value': smart_value,
+            'message': message,
+            'message_color': message_color,
+        })
+
+    return render(request, 'service_list.html', context)
 
 
 # CREATE

@@ -16,6 +16,14 @@ My Services | Nannies
         Manage your personal childcare services.
     </p>
 
+    {% if user.is_staff %}
+        <div class="service-card smart-card">
+            <h2>My Total Services</h2>
+            <p class="smart-value">{{ smart_value }}</p>
+            <p class="smart-message-{{ message_color }}">{{ message }}</p>
+        </div>
+    {% endif %}
+
     {% if user.is_authenticated %}
 
         <a href="{% url 'add_service' %}" class="button">
